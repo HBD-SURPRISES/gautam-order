@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gautam Agencies | Multi-Firm Order Diary</title>
+<title>Order Diary | Multi-Firm Sales &amp; Order Management</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -21,9 +21,9 @@
               50: '#eef7f2',
               100: '#d7ece0',
               200: '#b3dcc6',
-              500: '#198754',
+              500: '#1e7a4c',
               600: '#146c43',
-              700: '#0f5132',
+              700: '#0e5133',
               800: '#0a3622'
             }
           }
@@ -34,7 +34,7 @@
 </script>
 <style>
   body {
-    background-color: #f3f7f4;
+    background-color: #f2f6f3;
     color: #162e23;
     font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
@@ -42,7 +42,7 @@
   .card-surface {
     background: #ffffff;
     border: 1px solid #dfe9e3;
-    box-shadow: 0 2px 10px rgba(15, 81, 50, 0.05);
+    box-shadow: 0 2px 8px rgba(14, 81, 51, 0.05);
   }
   input:focus, select:focus, textarea:focus {
     outline: none;
@@ -57,6 +57,10 @@
   }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  @media print {
+    header, #toast, .no-print { display: none !important; }
+    body { background: #ffffff !important; }
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -67,36 +71,49 @@
   <span id="toastMsg" class="flex-1 leading-snug">संदेश</span>
 </div>
 
-<!-- ==================== BOTTOM EXIT TOAST (DOUBLE-BACK) ==================== -->
-<div id="exitToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-gray-900/95 text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/15 text-xs sm:text-sm font-bold whitespace-nowrap">
-  ऐप बंद करने के लिए एक बार फिर बैक दबाएं
-</div>
-            <div class="text-[9px] text-emerald-100/90 leading-tight truncate">कंपनी / फर्म बदलें</div>
+<!-- ==================== SINGLE GREEN TOP HEADER BAR ==================== -->
+<header class="bg-gradient-to-r from-[#0e5133] to-[#1e7a4c] text-white sticky top-0 z-40 shadow-md">
+  <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+
+    <!-- LEFT: Custom Firm Switcher Dropdown (NO separate Edit button outside) -->
+    <div class="relative order-1 shrink-0 min-w-[185px] sm:min-w-[225px] max-w-[260px]" id="firmDropdownWrapper">
+      <button type="button" id="firmDropdownBtn" aria-haspopup="listbox" aria-expanded="false"
+        class="w-full flex items-center justify-between gap-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-xl px-3 py-1.5 text-left transition">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="headerFirmAvatar" class="w-7 h-7 rounded-lg bg-white text-brand-700 font-extrabold text-[11px] flex items-center justify-center shrink-0">GA</span>
+          <div class="min-w-0">
+            <div id="headerFirmName" class="font-extrabold text-xs sm:text-sm text-white leading-tight truncate">GAUTAM AGENCIES</div>
+            <div class="text-[9px] text-emerald-100/90 leading-tight truncate">कंपनी चुनें / बदलें</div>
           </div>
         </div>
         <span id="firmDropdownArrow" class="text-white text-xs font-bold shrink-0 transition-transform">▾</span>
       </button>
 
-      <!-- Floating Firm Dropdown Menu -->
+      <!-- Floating Firm Dropdown Panel -->
       <div id="firmDropdownMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 bg-white text-gray-800 rounded-2xl shadow-2xl border border-[#dce7e0] overflow-hidden z-50">
         <div class="px-3.5 py-2 bg-brand-50 border-b border-[#dce7e0] text-[11px] font-extrabold text-brand-800">
           🏢 कंपनी / फर्म चुनें
         </div>
         <div id="firmDropdownList" class="max-h-60 overflow-y-auto divide-y divide-[#eef4f0]"></div>
-        <div class="p-2.5 bg-[#f8fbf9] border-t border-[#dce7e0]">
+        <div class="p-2.5 bg-[#f8fbf9] border-t border-[#dce7e0] space-y-2">
           <div class="flex gap-1.5">
-            <input type="text" id="inlineNewFirmInput" placeholder="नई कंपनी / फर्म का नाम..."
+            <input type="text" id="inlineNewFirmInput" placeholder="नई कंपनी का नाम लिखें..."
               class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-[#d4e0d9] bg-white text-xs font-semibold text-gray-800">
             <button type="button" id="inlineAddFirmBtn"
               class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shrink-0 transition">
-              ＋ नई कंपनी / फर्म जोड़ें
+              ＋ जोड़ें
             </button>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" data-quick-firm="श्री श्याम प्रोडक्ट्स" class="px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[10px] font-bold">+ श्री श्याम प्रोडक्ट्स</button>
+            <button type="button" data-quick-firm="सुमन डिस्ट्रीब्यूटर" class="px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[10px] font-bold">+ सुमन डिस्ट्रीब्यूटर</button>
+            <button type="button" data-quick-firm="मुकुंद एजेंसी" class="px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[10px] font-bold">+ मुकुंद एजेंसी</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- CENTER: 5 Navigation Tabs (NO Numbering) -->
+    <!-- CENTER: 5 Navigation Tabs (NO numbering) -->
     <nav id="mainNavTabs" aria-label="Main Navigation"
       class="order-3 lg:order-2 w-full lg:w-auto lg:flex-1 flex items-center justify-start lg:justify-center gap-1 overflow-x-auto no-scrollbar pt-1 lg:pt-0">
       <button type="button" data-tab="dashboard" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
@@ -109,7 +126,7 @@
         <span>👥</span><span>पार्टी मैनेजमेंट</span>
       </button>
       <button type="button" data-tab="drafts" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-        <span>🗂️</span><span>ड्राफ्ट</span>
+        <span>📂</span><span>ड्राफ्ट</span>
         <span id="badgeDrafts" class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-400 text-brand-800 font-extrabold">0</span>
       </button>
       <button type="button" data-tab="saved" class="nav-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
@@ -118,11 +135,11 @@
       </button>
     </nav>
 
-    <!-- RIGHT: Staff Login + Settings Button -->
+    <!-- RIGHT: Staff Login + Settings Gear -->
     <div class="order-2 lg:order-3 flex items-center gap-1.5 shrink-0">
-      <button type="button" id="staffHeaderBtn" class="bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 max-w-[140px] sm:max-w-[170px] transition">
+      <button type="button" id="staffHeaderBtn" class="bg-white/15 hover:bg-white/25 border border-white/25 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 max-w-[130px] sm:max-w-[160px] transition">
         <span>👤</span>
-        <span id="staffHeaderLabel" class="truncate">स्टाफ लॉगिन</span>
+        <span id="staffHeaderLabel" class="truncate">लॉगिन</span>
       </button>
       <button type="button" id="openSettingsBtn" title="सेटिंग्स व Google Sheets सिंक" aria-label="Settings"
         class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-base transition">
@@ -137,14 +154,14 @@
 <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 flex-1 space-y-5">
 
   <!-- ======================================================================
-       TAB 1: 📊 डैशबोर्ड (DASHBOARD)
+       TAB 1: डैशबोर्ड (DASHBOARD)
   ====================================================================== -->
   <section id="view-dashboard" class="view-section space-y-4">
     <div class="card-surface rounded-2xl p-4 sm:p-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#e2ebe6]">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold text-brand-800">📊 डैशबोर्ड</h2>
-          <p class="text-xs text-gray-500">आज के बिल्स, टोटल सेल और Google Sheet सिंक की लाइव स्थिति</p>
+          <p class="text-xs text-gray-500">आज के बिल्स, कुल सेल और कंपनी-वाइज लाइव रिपोर्ट</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex bg-[#eef5f0] p-1 rounded-xl border border-[#d7ece0]">
@@ -157,9 +174,9 @@
         </div>
       </div>
 
-      <!-- 5 KPI Stat Cards -->
-      <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div class="rounded-2xl bg-gradient-to-br from-[#0f5132] to-[#198754] text-white p-4 shadow-xs">
+      <!-- 4 KPI Cards -->
+      <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-gradient-to-br from-[#0e5133] to-[#1e7a4c] text-white p-4 shadow-xs">
           <div class="text-xs font-semibold text-emerald-100">आज के टोटल बिल्स</div>
           <div id="dashTodayBills" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
           <div id="dashTodayMeta" class="text-[11px] text-emerald-100/90 mt-1 truncate">आज</div>
@@ -175,28 +192,23 @@
           <div id="dashTodayFree" class="text-[11px] text-emerald-700 font-semibold mt-1">आइटम / क्वांटिटी</div>
         </div>
         <div class="rounded-2xl bg-[#f8fbf9] border border-[#e2ebe6] p-4">
-          <div class="text-xs font-bold text-gray-600">फोन में सेव ऑर्डर</div>
-          <div id="dashSavedOrdersCount" class="text-xl sm:text-2xl font-extrabold text-brand-800 mt-1">0</div>
-          <div id="dashSavedOrdersAmt" class="text-[11px] text-gray-500 font-semibold mt-1 truncate">₹0.00 (पिछले 2 दिन)</div>
-        </div>
-        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
-          <div class="text-xs font-bold text-amber-900">पेंडिंग क्लाउड सिंक</div>
-          <div id="dashPendingSyncCount" class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-1">0</div>
-          <button type="button" id="dashQuickSyncBtn" class="mt-1 text-[11px] font-extrabold text-brand-700 hover:underline">☁️ अभी सिंक करें</button>
+          <div class="text-xs font-bold text-gray-600">कुल सेव ऑर्डर व अमाउंट</div>
+          <div id="dashTotalSale" class="text-xl sm:text-2xl font-extrabold text-brand-800 mt-1 truncate">₹0.00</div>
+          <div id="dashTotalCount" class="text-[11px] text-gray-500 font-semibold mt-1">0 ऑर्डर · 0 ड्राफ्ट</div>
         </div>
       </div>
 
-      <!-- Company-wise Today's Sales Summary Table -->
+      <!-- Company-wise Sales Summary Table -->
       <div class="mt-6">
-        <h3 class="text-sm font-extrabold text-brand-800 mb-2.5">🏢 कंपनी-वाइज आज की सेल्स समरी</h3>
+        <h3 class="text-sm font-extrabold text-brand-800 mb-2.5">🏢 कंपनी-वाइज सेल्स समरी</h3>
         <div class="overflow-x-auto rounded-xl border border-[#e2ebe6]">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-brand-50 text-brand-800 font-bold">
                 <th class="p-3">फर्म / कंपनी</th>
-                <th class="p-3 text-center">आज के बिल्स</th>
+                <th class="p-3 text-center">बिल्स (आज / कुल)</th>
                 <th class="p-3 text-right">आज की सेल ₹</th>
-                <th class="p-3 text-right">फोन में कुल सेल ₹</th>
+                <th class="p-3 text-right">कुल सेल ₹</th>
               </tr>
             </thead>
             <tbody id="dashFirmTableBody" class="divide-y divide-[#e2ebe6] bg-white"></tbody>
@@ -216,7 +228,7 @@
   </section>
 
   <!-- ======================================================================
-       TAB 2: 📝 ऑर्डर डायरी (ORDER DIARY)
+       TAB 2: ऑर्डर डायरी (ORDER DIARY)
   ====================================================================== -->
   <section id="view-order" class="view-section hidden space-y-4">
     <div class="card-surface rounded-2xl p-4 sm:p-5">
@@ -242,7 +254,7 @@
         <!-- Party Dropdown Panel -->
         <div id="partyDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-[#dce7e0] z-40 overflow-hidden">
           <div class="p-2.5 bg-[#f8fbf9] border-b border-[#e2ebe6] space-y-2">
-            <input type="text" id="partyDropdownSearch" placeholder="🔍 नाम, स्टेशन/एरिया, मोबाइल या कोड से खोजें..."
+            <input type="text" id="partyDropdownSearch" placeholder="🔍 नाम, एरिया/स्टेशन, मोबाइल या कोड से खोजें (जैसे: hari om lalgarh)..."
               class="w-full px-3 py-2 rounded-xl border border-[#d4e0d9] bg-white text-xs sm:text-sm">
             <button type="button" id="selectOtherPartyBtn" class="w-full py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
               <span>＋</span><span>नई पार्टी / Other Party</span>
@@ -252,7 +264,7 @@
         </div>
       </div>
 
-      <!-- Party Details Inputs -->
+      <!-- Editable Party Details Row -->
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
@@ -266,7 +278,7 @@
           <input type="tel" id="orderPartyMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर" class="w-full px-3 py-2.5 rounded-xl border border-[#d4e0d9] text-sm bg-white">
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">लोकेशन / स्टेशन</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">स्टेशन / लोकेशन</label>
           <input type="text" id="orderPartyLocation" placeholder="शहर / एरिया" class="w-full px-3 py-2.5 rounded-xl border border-[#d4e0d9] text-sm bg-white">
         </div>
       </div>
@@ -278,11 +290,12 @@
           <select id="orderPaymentMode" class="w-full px-3 py-2.5 rounded-xl border border-[#d4e0d9] bg-white text-sm font-semibold">
             <option value="Credit">Credit (उधार)</option>
             <option value="Cash">Cash (नकद)</option>
-            <option value="UPI">UPI</option>
+            <option value="UPI">UPI / Online</option>
+            <option value="Cheque">Cheque</option>
           </select>
         </div>
         <div class="sm:col-span-8">
-          <label class="block text-xs font-bold text-gray-700 mb-1">रिमार्क / नोट</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">रिमार्क / डिलीवरी नोट</label>
           <input type="text" id="orderRemark" placeholder="जैसे: कल सुबह डिलीवरी, ट्रांसपोर्ट नाम आदि..." class="w-full px-3 py-2.5 rounded-xl border border-[#d4e0d9] bg-white text-sm">
         </div>
       </div>
@@ -302,7 +315,7 @@
           <div class="col-span-1 text-center">हटाएं</div>
         </div>
 
-        <!-- Item Rows Container (Cards on Mobile, Table Rows on Desktop) -->
+        <!-- Item Rows Container (Responsive Cards on Mobile / Table Rows on Desktop) -->
         <div id="orderItemsContainer" class="space-y-3 lg:space-y-0 lg:border-x lg:border-b lg:border-[#dce7e0] lg:rounded-b-xl lg:divide-y lg:divide-[#e2ebe6]"></div>
 
         <div class="mt-3">
@@ -325,19 +338,19 @@
       </div>
 
       <p class="mt-2.5 text-[11px] sm:text-xs text-gray-600 bg-[#f8fbf9] border border-[#e2ebe6] rounded-xl px-3 py-2">
-        <b>कैलकुलेशन:</b> मार्जिन (भाग में) = MRP ÷ (1 + मार्जिन%/100), फिर स्कीम (फ्लैट %) कटौती = नेट रेट। <b>नेट रेट ₹</b> कॉलम हमेशा खुला है — आप चाहें तो सीधा नेट रेट भी टाइप कर सकते हैं।
+        <b>कैलकुलेशन:</b> मार्जिन (भाग में) = MRP ÷ (1 + मार्जिन%/100), फिर स्कीम (फ्लैट %) कटौती = नेट रेट। <b>नेट रेट ₹</b> कॉलम हमेशा खुला है — चाहें तो सीधा नेट रेट टाइप करें।
       </p>
 
-      <!-- Action Buttons (Single Party WhatsApp only; NO WhatsApp Group here) -->
+      <!-- Action Buttons (NO WhatsApp Group button here!) -->
       <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <button type="button" id="saveOrderBtn" class="col-span-2 sm:col-span-1 bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3 px-3 rounded-xl shadow-xs text-xs sm:text-sm flex items-center justify-center gap-1.5">
           <span>✅</span><span>ऑर्डर सेव करें</span>
         </button>
         <button type="button" id="saveDraftBtn" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-3 rounded-xl shadow-xs text-xs sm:text-sm flex items-center justify-center gap-1.5">
-          <span>🗂️</span><span>ड्राफ्ट सेव करें</span>
+          <span>📂</span><span>ड्राफ्ट सेव करें</span>
         </button>
         <button type="button" id="waPartyBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl shadow-xs text-xs sm:text-sm flex items-center justify-center gap-1.5">
-          <span>💬</span><span>WhatsApp पार्टी</span>
+          <span>💬</span><span>WhatsApp पार्टी को भेजें</span>
         </button>
         <button type="button" id="clearOrderBtn" class="col-span-2 sm:col-span-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 px-3 rounded-xl text-xs sm:text-sm">
           🔄 नई एंट्री / साफ करें
@@ -347,7 +360,7 @@
   </section>
 
   <!-- ======================================================================
-       TAB 3: 👥 पार्टी मैनेजमेंट (PARTY MANAGEMENT)
+       TAB 3: पार्टी मैनेजमेंट (PARTY MANAGEMENT)
   ====================================================================== -->
   <section id="view-party" class="view-section hidden space-y-4">
     <div class="card-surface rounded-2xl p-4 sm:p-5">
@@ -417,7 +430,7 @@
         <div class="flex items-center gap-2">
           <span id="partyCountLabel" class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-xs font-extrabold">0 पार्टियां</span>
           <button type="button" id="clearAllPartiesBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
-            🗑️ सभी साफ करें
+            🗑️ सभी पार्टियां साफ करें
           </button>
         </div>
       </div>
@@ -433,13 +446,13 @@
   </section>
 
   <!-- ======================================================================
-       TAB 4: 🗂️ ड्राफ्ट (DRAFTS)
+       TAB 4: ड्राफ्ट (DRAFTS)
   ====================================================================== -->
   <section id="view-drafts" class="view-section hidden space-y-4">
     <div class="card-surface rounded-2xl p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#e2ebe6]">
         <div>
-          <h2 class="text-lg font-extrabold text-brand-800">🗂️ ड्राफ्ट</h2>
+          <h2 class="text-lg font-extrabold text-brand-800">📂 ड्राफ्ट</h2>
           <p class="text-xs text-gray-500">अधूरे ऑर्डर जिन्हें आप बाद में खोलकर पूरा कर सकते हैं</p>
         </div>
         <button type="button" id="draftsNewOrderBtn" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
@@ -451,18 +464,18 @@
   </section>
 
   <!-- ======================================================================
-       TAB 5: ✅ सेव ऑर्डर (SAVED ORDERS)
+       TAB 5: सेव ऑर्डर (SAVED ORDERS)
   ====================================================================== -->
   <section id="view-saved" class="view-section hidden space-y-4">
     <div class="card-surface rounded-2xl p-4 sm:p-5">
       <div class="pb-4 border-b border-[#e2ebe6]">
         <h2 class="text-lg font-extrabold text-brand-800">✅ सेव ऑर्डर</h2>
         <p class="text-xs text-emerald-800 mt-0.5">
-          ऑटोमैटिक 2-दिन स्टोरेज सुरक्षा: फोन में केवल आज + पिछले 2 दिन के सिंक किए गए ऑर्डर रहते हैं; पूरा रिकॉर्ड Google Sheet पर हमेशा सुरक्षित रहता है।
+          ऑटोमैटिक स्टोरेज सुरक्षा: फोन में केवल आज + पिछले 2 दिन के ऑर्डर रहते हैं, जबकि Google Sheet पर आपका पूरा डेटा हमेशा सुरक्षित रहता है।
         </p>
       </div>
 
-      <!-- Clean Filters ONLY: Date + Party -->
+      <!-- CLEAN FILTERS ONLY: Date + Party + Reset -->
       <div class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-[#f8fbf9] p-3.5 rounded-xl border border-[#e2ebe6]">
         <div class="sm:col-span-5">
           <label class="block text-[11px] font-bold text-gray-600 mb-1">तारीख चुनें</label>
@@ -485,7 +498,7 @@
       <div class="mt-4 p-3.5 rounded-2xl bg-brand-50/80 border border-brand-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
           <input type="checkbox" id="selectAllOrdersChk" class="custom-checkbox">
-          <span class="text-xs sm:text-sm font-extrabold text-brand-800">सभी चुनें (Select All)</span>
+          <span class="text-xs sm:text-sm font-extrabold text-brand-800">सभी चुनें</span>
           <span id="selectionCounterBadge" class="px-2.5 py-0.5 rounded-full bg-brand-600 text-white text-[11px] font-extrabold">0 / 0 चुने गए</span>
         </label>
 
@@ -494,10 +507,10 @@
             <span>💬</span><span>WhatsApp ग्रुप में भेजें</span>
           </button>
           <button type="button" id="bulkPdfBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5">
-            <span>📄</span><span>PDF डाउनलोड करें</span>
+            <span>📄</span><span>PDF डाउनलोड</span>
           </button>
           <button type="button" id="bulkExcelBtn" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shadow-xs flex items-center gap-1.5">
-            <span>📊</span><span>Excel डाउनलोड करें</span>
+            <span>📊</span><span>Excel डाउनलोड</span>
           </button>
         </div>
       </div>
@@ -567,7 +580,7 @@
 <div id="staffModal" class="fixed inset-0 z-50 hidden bg-black/55 flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5">
     <div class="flex items-center justify-between border-b border-[#e2ebe6] pb-3 mb-4">
-      <h3 class="text-base font-extrabold text-brand-800">👤 स्टाफ लॉगिन</h3>
+      <h3 class="text-base font-extrabold text-brand-800">👤 स्टाफ लॉगिन / प्रोफाइल</h3>
       <button type="button" data-close-modal="staffModal" class="text-gray-400 hover:text-gray-700 text-xl font-bold px-2">×</button>
     </div>
     <form id="staffLoginForm" class="space-y-3">
@@ -599,8 +612,8 @@
   <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-[#e2ebe6] pb-3 mb-4">
       <div>
-        <h3 class="text-base sm:text-lg font-extrabold text-brand-800">⚙️ सेटिंग्स व Google Sheets लाइव सिंक</h3>
-        <p class="text-[11px] text-gray-500">डिफ़ॉल्ट Google Sheet लिंक पहले से जुड़ा है — सभी ऑर्डर सीधे शीट में सेव होते हैं</p>
+        <h3 class="text-base sm:text-lg font-extrabold text-brand-800">⚙️ सेटिंग्स व Google Sheets सिंक</h3>
+        <p class="text-[11px] text-gray-500">सभी ऑर्डर हमेशा के लिए अपनी Google Sheet में सेव रखें</p>
       </div>
       <button type="button" data-close-modal="settingsModal" class="text-gray-400 hover:text-gray-700 text-xl font-bold px-2">×</button>
     </div>
@@ -608,27 +621,30 @@
     <div class="space-y-3">
       <div>
         <label class="block text-xs font-bold text-gray-700 mb-1">Google Apps Script Web App URL</label>
-        <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d4e0d9] text-xs font-mono">
+        <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d4e0d9] text-xs font-mono">
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" id="saveCloudUrlBtn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
           💾 URL सेव करें
         </button>
-        <button type="button" id="resetDefaultUrlBtn" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold">
-          🔄 डिफ़ॉल्ट URL रीसेट
-        </button>
         <button type="button" id="syncPendingBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
-          ☁️ पेंडिंग ऑर्डर सिंक करें (<span id="settingsPendingCount">0</span>)
+          ☁️ पेंडिंग ऑर्डर सिंक करें
         </button>
       </div>
 
       <div class="pt-3 border-t border-[#e2ebe6]">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="text-xs font-extrabold text-brand-800">2-Way Google Apps Script (LockService + Auto-Archive)</span>
+          <span class="text-xs font-extrabold text-brand-800">Google Apps Script (Code.gs)</span>
           <button type="button" id="copyCodeGsBtn" class="px-3 py-1.5 rounded-lg bg-brand-800 hover:bg-black text-white text-xs font-bold">
             📋 कोड कॉपी करें
           </button>
         </div>
+        <ol class="text-[11px] text-gray-600 list-decimal pl-4 space-y-0.5 mb-2">
+          <li>Google Sheet खोलें → <b>Extensions &gt; Apps Script</b> में जाएं।</li>
+          <li>नीचे का कोड पेस्ट कर के <b>Save</b> करें।</li>
+          <li><b>Deploy &gt; New Deployment &gt; Web App</b> चुनें (Execute as: <i>Me</i>, Who has access: <i>Anyone</i>)।</li>
+          <li>मिला हुआ <b>Web App URL</b> ऊपर पेस्ट कर के सेव करें।</li>
+        </ol>
         <textarea id="codeGsTextarea" readonly rows="10" class="w-full p-3 rounded-xl bg-gray-900 text-emerald-300 font-mono text-[11px] leading-relaxed"></textarea>
       </div>
     </div>
@@ -649,176 +665,80 @@
 </div>
 
 <script>
+/* ============================================================================
+   ORDER DIARY | ROCK-SOLID ZERO-BUG SINGLE-FILE APPLICATION
+============================================================================ */
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
   const $ = id => document.getElementById(id);
 
-  // Pre-configured default Google Sheets Web App URL
-  const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw9x7USSjr79iOirFMeDQrLW9Dw9b-dheB30ec2GDE8owRtkbah0ItnO4pilDxC7z27/exec';
-
-  function normalizeUrl(u) {
-    return String(u || '').trim().replace(/^https?:\/\//i, m => m.toLowerCase());
-  }
-
-  // Complete 2-Way Google Apps Script Code (LockService, doPost, doGet, markPrinted, archiveOldOrders)
+  // Ready-to-copy Google Apps Script (Code.gs)
   const APPS_SCRIPT_CODE = [
-    'var ARCHIVE_SHEET_ID = ""; // वैकल्पिक: 60 दिन पुराने ऑर्डर के लिए अलग Archive Sheet ID',
-    '',
-    'function getOrdersSheet() {',
-    '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
-    '  var sheet = ss.getSheetByName("Orders") || ss.insertSheet("Orders");',
-    '  var headers = [',
-    '    "Order ID", "Est No", "Date", "Time", "Company", "Staff Name", "Staff Mobile",',
-    '    "Party Name", "Party Mobile", "Route", "Payment Mode", "Remark",',
-    '    "Items Count", "Total Qty", "Grand Total", "Printed", "Items JSON"',
-    '  ];',
-    '  if (sheet.getLastRow() === 0) {',
-    '    sheet.appendRow(headers);',
-    '    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#d7ece0");',
-    '    sheet.setFrozenRows(1);',
-    '  }',
-    '  return sheet;',
-    '}',
-    '',
     'function doPost(e) {',
-    '  var lock = LockService.getScriptLock();',
     '  try {',
-    '    lock.waitLock(15000);',
-    '    var sheet = getOrdersSheet();',
-    '    var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
-    '',
-    '    if (data.action === "markPrinted") {',
-    '      var ids = data.orderIds || [];',
-    '      var statusVal = data.printed ? "YES" : "NO";',
-    '      var lastRow = sheet.getLastRow();',
-    '      if (lastRow > 1 && ids.length) {',
-    '        var colIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();',
-    '        for (var i = 0; i < colIds.length; i++) {',
-    '          if (ids.indexOf(String(colIds[i][0])) !== -1) {',
-    '            sheet.getRange(i + 2, 16).setValue(statusVal);',
-    '          }',
-    '        }',
+    '    var payload = JSON.parse(e.postData.contents);',
+    '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
+    '    var sheet = ss.getSheetByName("Orders") || ss.insertSheet("Orders");',
+    '    if (sheet.getLastRow() === 0) {',
+    '      sheet.appendRow([',
+    '        "Timestamp", "Order ID", "Firm Name", "Staff Name", "Staff Mobile",',
+    '        "Party Name", "Party Mobile", "Location", "Payment Mode", "Remark",',
+    '        "Item", "Pack", "Qty", "Free Qty", "MRP", "Margin %", "Scheme %",',
+    '        "Net Rate", "Net Amount", "Order Total"',
+    '      ]);',
+    '      sheet.getRange(1, 1, 1, 20).setFontWeight("bold").setBackground("#d7ece0");',
+    '    }',
+    '    if (payload.action === "saveOrder" && payload.order) {',
+    '      var o = payload.order;',
+    '      var rows = o.rows || [];',
+    '      for (var i = 0; i < rows.length; i++) {',
+    '        var r = rows[i];',
+    '        sheet.appendRow([',
+    '          o.dateDisplay || new Date().toLocaleString("en-IN"),',
+    '          o.orderId || "",',
+    '          o.firmName || "",',
+    '          o.staffName || "",',
+    '          o.staffMobile || "",',
+    '          (o.party && o.party.name) || "",',
+    '          (o.party && o.party.mobile) || "",',
+    '          (o.party && o.party.location) || "",',
+    '          o.paymentMode || "Credit",',
+    '          o.remark || "",',
+    '          r.item || "",',
+    '          r.pack || "",',
+    '          Number(r.qty) || 0,',
+    '          Number(r.free) || 0,',
+    '          Number(r.mrp) || 0,',
+    '          Number(r.margin) || 0,',
+    '          Number(r.scheme) || 0,',
+    '          Number(r.netRate) || 0,',
+    '          Number(r.amount) || 0,',
+    '          Number(o.total) || 0',
+    '        ]);',
     '      }',
     '      return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);',
     '    }',
-    '',
-    '    var o = data.order || data;',
-    '    var orderId = String(o.orderId || o.id || ("ORD-" + new Date().getTime()));',
-    '    var rows = Array.isArray(o.rows) ? o.rows : [];',
-    '    var totalQty = rows.reduce(function(s, r){ return s + (Number(r.qty) || 0); }, 0);',
-    '    var nextEstNo = String(sheet.getLastRow()).padStart(3, "0");',
-    '',
-    '    var rowValues = [',
-    '      orderId,',
-    '      o.estNo || nextEstNo,',
-    '      o.dateKey || Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd"),',
-    '      o.timeDisplay || Utilities.formatDate(new Date(), "Asia/Kolkata", "hh:mm a"),',
-    '      o.firmName || o.company || "",',
-    '      o.staffName || "",',
-    '      o.staffMobile || "",',
-    '      (o.party && o.party.name) || o.partyName || "",',
-    '      (o.party && o.party.mobile) || o.partyMobile || "",',
-    '      (o.party && o.party.location) || o.route || "",',
-    '      o.paymentMode || "Credit",',
-    '      o.remark || "",',
-    '      rows.length,',
-    '      totalQty,',
-    '      Number(o.total || 0),',
-    '      o.printed ? "YES" : "NO",',
-    '      JSON.stringify(rows)',
-    '    ];',
-    '',
-    '    var lastR = sheet.getLastRow();',
-    '    var updated = false;',
-    '    if (lastR > 1) {',
-    '      var existingIds = sheet.getRange(2, 1, lastR - 1, 1).getValues();',
-    '      for (var j = 0; j < existingIds.length; j++) {',
-    '        if (String(existingIds[j][0]) === orderId) {',
-    '          rowValues[1] = sheet.getRange(j + 2, 2).getValue() || rowValues[1];',
-    '          sheet.getRange(j + 2, 1, 1, rowValues.length).setValues([rowValues]);',
-    '          updated = true;',
-    '          break;',
-    '        }',
-    '      }',
-    '    }',
-    '    if (!updated) sheet.appendRow(rowValues);',
-    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", orderId: orderId })).setMimeType(ContentService.MimeType.JSON);',
+    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);',
     '  } catch (err) {',
-    '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: String(err) })).setMimeType(ContentService.MimeType.JSON);',
-    '  } finally {',
-    '    lock.releaseLock();',
-    '  }',
-    '}',
-    '',
-    'function doGet(e) {',
-    '  try {',
-    '    var sheet = getOrdersSheet();',
-    '    if (sheet.getLastRow() < 2) {',
-    '      return ContentService.createTextOutput(JSON.stringify({ status: "ok", orders: [] })).setMimeType(ContentService.MimeType.JSON);',
-    '    }',
-    '    var vals = sheet.getRange(2, 1, sheet.getLastRow() - 1, 17).getValues();',
-    '    var orders = vals.map(function(r) {',
-    '      var parsedRows = [];',
-    '      try { parsedRows = JSON.parse(r[16] || "[]"); } catch(ex) {}',
-    '      return {',
-    '        orderId: String(r[0]), estNo: String(r[1]), dateKey: String(r[2]), timeDisplay: String(r[3]),',
-    '        firmName: String(r[4]), staffName: String(r[5]), staffMobile: String(r[6]),',
-    '        party: { name: String(r[7]), mobile: String(r[8]), location: String(r[9]) },',
-    '        paymentMode: String(r[10] || "Credit"), remark: String(r[11] || ""),',
-    '        total: Number(r[14] || 0), printed: String(r[15]).toUpperCase() === "YES", rows: parsedRows',
-    '      };',
-    '    }).reverse();',
-    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", orders: orders })).setMimeType(ContentService.MimeType.JSON);',
-    '  } catch (err) {',
-    '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: String(err) })).setMimeType(ContentService.MimeType.JSON);',
-    '  }',
-    '}',
-    '',
-    'function archiveOldOrders() {',
-    '  if (!ARCHIVE_SHEET_ID) return;',
-    '  var sheet = getOrdersSheet();',
-    '  var lastRow = sheet.getLastRow();',
-    '  if (lastRow < 2) return;',
-    '  var archSS = SpreadsheetApp.openById(ARCHIVE_SHEET_ID);',
-    '  var archSheet = archSS.getSheetByName("Archived_Orders") || archSS.insertSheet("Archived_Orders");',
-    '  if (archSheet.getLastRow() === 0) {',
-    '    archSheet.appendRow(sheet.getRange(1, 1, 1, 17).getValues()[0]);',
-    '  }',
-    '  var cutoff = new Date();',
-    '  cutoff.setDate(cutoff.getDate() - 60);',
-    '  var data = sheet.getRange(2, 1, lastRow - 1, 17).getValues();',
-    '  var toArchive = [], rowsToDelete = [];',
-    '  for (var i = 0; i < data.length; i++) {',
-    '    var dStr = String(data[i][2] || "");',
-    '    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(dStr) && new Date(dStr) < cutoff) {',
-    '      toArchive.push(data[i]);',
-    '      rowsToDelete.push(i + 2);',
-    '    }',
-    '  }',
-    '  if (toArchive.length) {',
-    '    archSheet.getRange(archSheet.getLastRow() + 1, 1, toArchive.length, 17).setValues(toArchive);',
-    '    for (var k = rowsToDelete.length - 1; k >= 0; k--) sheet.deleteRow(rowsToDelete[k]);',
+    '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
     '  }',
     '}'
   ].join('\n');
 
   const KEYS = {
-    FIRMS: 'ga_firms_v4',
-    ACTIVE_FIRM: 'ga_active_firm_v4',
-    STAFF: 'ga_staff_v4',
-    SHEET_URL: 'ga_sheet_url',
-    PARTIES: 'ga_parties_v4',
-    ORDERS: 'ga_orders_v4',
-    DRAFTS: 'ga_drafts_v4',
-    BUFFER: 'ga_active_buffer_v4'
+    FIRMS: 'od_firms_v3',
+    ACTIVE_FIRM: 'od_active_firm_v3',
+    STAFF: 'od_staff_v3',
+    CLOUD_URL: 'od_cloud_url_v3',
+    PARTIES: 'od_parties_v3',
+    ORDERS: 'od_orders_v3',
+    DRAFTS: 'od_drafts_v3',
+    BUFFER: 'od_active_buffer_v3'
   };
 
   const DEFAULT_FIRMS = [
-    { id: 'F_GA', name: 'GAUTAM AGENCIES' },
-    { id: 'F_SP', name: 'श्री श्याम प्रोडक्ट्स' },
-    { id: 'F_SD', name: 'सुमन डिस्ट्रीब्यूटर्स' },
-    { id: 'F_MA', name: 'मुकुंद एजेंसी' }
+    { id: 'F_GA', name: 'GAUTAM AGENCIES' }
   ];
 
   function safeJsonParse(str, fallback) {
@@ -836,7 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
     firms: safeJsonParse(localStorage.getItem(KEYS.FIRMS), null) || DEFAULT_FIRMS.slice(),
     activeFirmId: localStorage.getItem(KEYS.ACTIVE_FIRM) || 'F_GA',
     staff: safeJsonParse(localStorage.getItem(KEYS.STAFF), null),
-    sheetUrl: normalizeUrl(localStorage.getItem(KEYS.SHEET_URL) || DEFAULT_SHEET_URL),
+    cloudUrl: localStorage.getItem(KEYS.CLOUD_URL) || '',
     parties: safeJsonParse(localStorage.getItem(KEYS.PARTIES), []),
     orders: safeJsonParse(localStorage.getItem(KEYS.ORDERS), []),
     drafts: safeJsonParse(localStorage.getItem(KEYS.DRAFTS), []),
@@ -848,15 +768,16 @@ document.addEventListener('DOMContentLoaded', () => {
     isFormDirty: false
   };
 
-  if (!Array.isArray(state.firms) || !state.firms.length) state.firms = DEFAULT_FIRMS.slice();
-  if (!state.firms.some(f => f.id === state.activeFirmId)) state.activeFirmId = state.firms[0].id;
+  if (!Array.isArray(state.firms) || !state.firms.length) {
+    state.firms = DEFAULT_FIRMS.slice();
+  }
+  if (!state.firms.some(f => f.id === state.activeFirmId)) {
+    state.activeFirmId = state.firms[0].id;
+  }
 
   // Utilities
   const num2 = n => Number((Number(n) || 0).toFixed(2));
   const money = n => '₹' + (Number(n) || 0).toFixed(2);
-  const formatINR = n => (Number(n) || 0).toLocaleString('en-IN', {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  });
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
@@ -880,12 +801,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${y}-${m}-${day}`;
   }
 
-  function formatDateDDMMYYYY(dateKey) {
-    if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey || '';
-    const [y, m, d] = dateKey.split('-');
-    return `${d}/${m}/${y}`;
-  }
-
   function diffCalendarDaysFromToday(dateKey) {
     if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return 0;
     const [y, m, d] = dateKey.split('-').map(Number);
@@ -902,10 +817,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function formatTimeOnly(d = new Date()) {
-    return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-  }
-
   let toastTimer = null;
   function showToast(msg, icon = '✅') {
     const t = $('toast');
@@ -917,98 +828,40 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
   }
 
-  // ==================== SPA HISTORY & PHONE BACK BUTTON MANAGER ====================
-  const MODAL_IDS = ['firmModal', 'editPartyModal', 'staffModal', 'settingsModal', 'confirmModal'];
-  let isHandlingPopState = false;
-  let ignoreNextPopState = false;
-  let overlayHistoryPushed = false;
-  let exitBackArmed = false;
-  let exitBackTimer = null;
-  let tabHistoryStack = ['dashboard'];
-
-  function hasAnyOpenOverlay() {
-    const modalOpen = MODAL_IDS.some(id => {
-      const el = $(id);
-      return el && !el.classList.contains('hidden');
-    });
-    const firmOpen = $('firmDropdownMenu') && !$('firmDropdownMenu').classList.contains('hidden');
-    const partyOpen = $('partyDropdownMenu') && !$('partyDropdownMenu').classList.contains('hidden');
-    return modalOpen || firmOpen || partyOpen;
-  }
-
-  function pushOverlayHistoryIfNeeded() {
-    if (isHandlingPopState || overlayHistoryPushed) return;
-    overlayHistoryPushed = true;
-    try {
-      history.pushState({ app: true, kind: 'overlay', tab: state.activeTab }, '', '#' + state.activeTab);
-    } catch { /* ignore */ }
-  }
-
-  function syncOverlayHistoryOnUiClose() {
-    if (isHandlingPopState) return;
-    if (overlayHistoryPushed && !hasAnyOpenOverlay()) {
-      overlayHistoryPushed = false;
-      ignoreNextPopState = true;
-      try { history.back(); } catch { ignoreNextPopState = false; }
-    }
-  }
-
-  function closeAllOverlaysSilently() {
-    MODAL_IDS.forEach(id => {
-      const el = $(id);
-      if (el) el.classList.add('hidden');
-    });
-    const firmMenu = $('firmDropdownMenu');
-    if (firmMenu && !firmMenu.classList.contains('hidden')) {
-      firmMenu.classList.add('hidden');
-      $('firmDropdownBtn').setAttribute('aria-expanded', 'false');
-      $('firmDropdownArrow').style.transform = 'rotate(0deg)';
-    }
-    const partyMenu = $('partyDropdownMenu');
-    if (partyMenu && !partyMenu.classList.contains('hidden')) {
-      partyMenu.classList.add('hidden');
-      $('partyDropdownBtn').setAttribute('aria-expanded', 'false');
-      $('partyDropdownArrow').style.transform = 'rotate(0deg)';
-    }
-  }
-
-  function showExitToast() {
-    const el = $('exitToast');
-    if (!el) return;
-    el.classList.remove('hidden');
-    clearTimeout(exitBackTimer);
-    exitBackTimer = setTimeout(() => {
-      el.classList.add('hidden');
-      exitBackArmed = false;
-    }, 2000);
-  }
-
   function openModal(id) {
     const el = $(id);
-    if (!el) return;
-    el.classList.remove('hidden');
-    pushOverlayHistoryIfNeeded();
+    if (el) el.classList.remove('hidden');
   }
-
   function closeModal(id) {
     const el = $(id);
-    if (!el) return;
-    el.classList.add('hidden');
-    syncOverlayHistoryOnUiClose();
+    if (el) el.classList.add('hidden');
   }
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  function askConfirm(title, text) {
+    return new Promise(resolve => {
+      $('confirmTitle').textContent = title;
+      $('confirmText').textContent = text;
+      openModal('confirmModal');
+      const onOk = () => { cleanup(); resolve(true); };
+      const onCancel = () => { cleanup(); resolve(false); };
+      function cleanup() {
+        $('confirmOkBtn').removeEventListener('click', onOk);
+        $('confirmCancelBtn').removeEventListener('click', onCancel);
+        closeModal('confirmModal');
+      }
       $('confirmOkBtn').addEventListener('click', onOk);
       $('confirmCancelBtn').addEventListener('click', onCancel);
     });
   }
 
-  // Automatic 2-Day Rolling Phone Storage Cleanup (DATA-LOSS SAFE: only deletes synced orders > 2 days old)
+  // Automatic 2-Day Rolling Phone Storage Cleanup (Today + Previous 2 Days = 3 Days Inclusive)
   function autoPurgeOldLocalOrders() {
     const before = state.orders.length;
-    state.orders = state.orders.filter(o => {
-      const age = diffCalendarDaysFromToday(o.dateKey);
-      if (age <= 2) return true;
-      return !o.synced; // Keep unsynced older orders until synced to Google Sheet
-    });
+    state.orders = state.orders.filter(o => diffCalendarDaysFromToday(o.dateKey) <= 2);
     if (state.orders.length !== before) {
       safeSetItem(KEYS.ORDERS, JSON.stringify(state.orders));
     }
@@ -1037,12 +890,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateNavBadges() {
     $('badgeDrafts').textContent = state.drafts.length;
     $('badgeSaved').textContent = state.orders.length;
-    const pendingCount = state.orders.filter(o => !o.synced).length;
-    if ($('settingsPendingCount')) $('settingsPendingCount').textContent = pendingCount;
   }
 
   /* ============================================================================
-     1. CUSTOM HEADER COMPANY SWITCHER DROPDOWN
+     1. CUSTOM HEADER FIRM SWITCHER DROPDOWN
   ============================================================================ */
   function renderFirmDropdown() {
     const active = getActiveFirm();
@@ -1071,12 +922,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const menu = $('firmDropdownMenu');
     const isHidden = menu.classList.contains('hidden');
     const shouldOpen = forceOpen !== undefined ? forceOpen : isHidden;
-    if (shouldOpen === !isHidden) return;
     menu.classList.toggle('hidden', !shouldOpen);
     $('firmDropdownBtn').setAttribute('aria-expanded', String(shouldOpen));
     $('firmDropdownArrow').style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-    if (shouldOpen) pushOverlayHistoryIfNeeded();
-    else syncOverlayHistoryOnUiClose();
   }
 
   function addFirmByName(rawName) {
@@ -1113,6 +961,10 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       addFirmByName($('inlineNewFirmInput').value);
     }
+  });
+
+  document.querySelectorAll('[data-quick-firm]').forEach(btn => {
+    btn.addEventListener('click', () => addFirmByName(btn.dataset.quickFirm));
   });
 
   $('firmDropdownList').addEventListener('click', async e => {
@@ -1170,27 +1022,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ============================================================================
-     2. TAB NAVIGATION & PHONE BACK-BUTTON (SPA HISTORY API)
+     2. TAB NAVIGATION
   ============================================================================ */
-  function switchTab(tabName, options = {}) {
-    const fromPop = !!options.fromPopState;
-    const isInit = !!options.isInit;
-
-    if (!fromPop && !isInit && tabName !== state.activeTab) {
-      if (hasAnyOpenOverlay()) {
-        closeAllOverlaysSilently();
-        overlayHistoryPushed = false;
-      }
-      tabHistoryStack.push(tabName);
-      try {
-        history.pushState(
-          { app: true, kind: 'tab', tab: tabName, depth: tabHistoryStack.length - 1 },
-          '',
-          '#' + tabName
-        );
-      } catch { /* ignore */ }
-    }
-
+  function switchTab(tabName) {
     state.activeTab = tabName;
     document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
     const target = $(`view-${tabName}`);
@@ -1226,69 +1060,17 @@ document.addEventListener('DOMContentLoaded', () => {
   $('dashViewAllSavedBtn').addEventListener('click', () => switchTab('saved'));
   $('draftsNewOrderBtn').addEventListener('click', () => switchTab('order'));
 
-  // Robust Phone / Android Chrome Back Button Handler
-  window.addEventListener('popstate', e => {
-    if (ignoreNextPopState) {
-      ignoreNextPopState = false;
-      return;
-    }
-
-    isHandlingPopState = true;
-    try {
-      // 1. If any modal or custom dropdown is open, close it FIRST and stay on current tab
-      if (hasAnyOpenOverlay() || overlayHistoryPushed) {
-        closeAllOverlaysSilently();
-        overlayHistoryPushed = false;
-        return;
-      }
-
-      const st = e.state;
-
-      // 2. Navigating back to a previous tab in history
-      if (st && st.app && st.kind === 'tab' && st.tab) {
-        if (typeof st.depth === 'number' && st.depth >= 0) {
-          tabHistoryStack = tabHistoryStack.slice(0, st.depth + 1);
-        }
-        if (st.tab !== state.activeTab) {
-          switchTab(st.tab, { fromPopState: true });
-        }
-        return;
-      }
-
-      // 3. Reached root exit-base on Dashboard: Double-Back-to-Exit protection
-      if (state.activeTab !== 'dashboard') {
-        tabHistoryStack = ['dashboard'];
-        switchTab('dashboard', { fromPopState: true });
-        try {
-          history.pushState({ app: true, kind: 'tab', tab: 'dashboard', depth: 0 }, '', '#dashboard');
-        } catch { /* ignore */ }
-        return;
-      }
-
-      if (!exitBackArmed) {
-        exitBackArmed = true;
-        showExitToast();
-        try {
-          history.pushState({ app: true, kind: 'tab', tab: 'dashboard', depth: 0 }, '', '#dashboard');
-        } catch { /* ignore */ }
-      } else {
-        clearTimeout(exitBackTimer);
-        exitBackArmed = false;
-        const el = $('exitToast');
-        if (el) el.classList.add('hidden');
-        history.back();
-      }
-    } finally {
-      isHandlingPopState = false;
-    }
-  });
-
   /* ============================================================================
      3. DASHBOARD
   ============================================================================ */
-  $('dashScopeAllBtn').addEventListener('click', () => { state.dashScope = 'all'; renderDashboard(); });
-  $('dashScopeActiveBtn').addEventListener('click', () => { state.dashScope = 'active'; renderDashboard(); });
-  $('dashQuickSyncBtn').addEventListener('click', () => syncAllPendingOrders(true));
+  $('dashScopeAllBtn').addEventListener('click', () => {
+    state.dashScope = 'all';
+    renderDashboard();
+  });
+  $('dashScopeActiveBtn').addEventListener('click', () => {
+    state.dashScope = 'active';
+    renderDashboard();
+  });
 
   function renderDashboard() {
     const todayKey = getLocalDateKey(0);
@@ -1303,38 +1085,36 @@ document.addEventListener('DOMContentLoaded', () => {
       : state.orders.filter(o => (o.firmName || 'GAUTAM AGENCIES') === activeFirm.name);
 
     const todayOrders = scoped.filter(o => o.dateKey === todayKey);
-    const todaySale = todayOrders.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
+    const todaySale = todayOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
     const todayItems = todayOrders.reduce((s, o) => s + (o.rows ? o.rows.length : 0), 0);
     const todayQty = todayOrders.reduce((s, o) => s + (Number(o.totalQty) || 0), 0);
     const todayFree = todayOrders.reduce((s, o) => s + (Number(o.totalFree) || 0), 0);
-    const savedAmt = scoped.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
-    const pendingSync = scoped.filter(o => !o.synced).length;
+    const totalSaleAll = scoped.reduce((s, o) => s + (Number(o.total) || 0), 0);
 
     $('dashTodayBills').textContent = todayOrders.length;
-    $('dashTodayMeta').textContent = `${formatDateDDMMYYYY(todayKey)} · ${isAll ? 'सभी कंपनियाँ' : activeFirm.name}`;
-    $('dashTodaySale').textContent = '₹' + formatINR(todaySale);
+    $('dashTodayMeta').textContent = `${todayKey} · ${isAll ? 'सभी कंपनियाँ' : activeFirm.name}`;
+    $('dashTodaySale').textContent = money(todaySale);
     $('dashTodayItemsQty').textContent = `${todayItems} / ${todayQty}`;
     $('dashTodayFree').textContent = todayFree > 0 ? `+${todayFree} Free स्कीम Qty` : 'आइटम / क्वांटिटी';
-    $('dashSavedOrdersCount').textContent = scoped.length;
-    $('dashSavedOrdersAmt').textContent = `₹${formatINR(savedAmt)} (पिछले 2 दिन)`;
-    $('dashPendingSyncCount').textContent = pendingSync;
+    $('dashTotalSale').textContent = money(totalSaleAll);
+    $('dashTotalCount').textContent = `${scoped.length} ऑर्डर · ${state.drafts.length} ड्राफ्ट`;
 
-    // Company-wise Today's Sales Summary Table
+    // Firm-wise Summary Table
     const firmNames = new Set(state.firms.map(f => f.name));
     state.orders.forEach(o => firmNames.add(o.firmName || 'GAUTAM AGENCIES'));
 
     $('dashFirmTableBody').innerHTML = Array.from(firmNames).map(name => {
       const fOrders = state.orders.filter(o => (o.firmName || 'GAUTAM AGENCIES') === name);
       const fToday = fOrders.filter(o => o.dateKey === todayKey);
-      const tSale = fToday.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
-      const aSale = fOrders.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
+      const tSale = fToday.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const aSale = fOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
       const isAct = name === activeFirm.name;
       return `
         <tr class="${isAct ? 'bg-brand-50/40' : ''}">
           <td class="p-3 font-bold text-brand-800">${esc(name)} ${isAct ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px]">एक्टिव</span>' : ''}</td>
-          <td class="p-3 text-center font-bold">${fToday.length}</td>
-          <td class="p-3 text-right font-extrabold text-brand-700">₹${formatINR(tSale)}</td>
-          <td class="p-3 text-right font-bold text-gray-700">₹${formatINR(aSale)}</td>
+          <td class="p-3 text-center font-bold">${fToday.length} / ${fOrders.length}</td>
+          <td class="p-3 text-right font-extrabold text-brand-700">${money(tSale)}</td>
+          <td class="p-3 text-right font-bold text-gray-700">${money(aSale)}</td>
         </tr>
       `;
     }).join('');
@@ -1345,35 +1125,33 @@ document.addEventListener('DOMContentLoaded', () => {
         आज अभी तक कोई ऑर्डर सेव नहीं हुआ है।
       </div>`;
     } else {
-      $('dashRecentOrders').innerHTML = todayOrders.slice(0, 8).map(o => {
-        const tot = computeOrderTotals(o).partyTotal;
-        return `
-          <div class="rounded-xl border border-[#e2ebe6] bg-[#fcfefd] p-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-sm text-brand-800">${esc(o.party.name)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 text-[10px] font-bold">🏢 ${esc(o.firmName || 'GAUTAM AGENCIES')}</span>
-                ${o.synced ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">✅ Synced</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">⏳ Pending</span>'}
-              </div>
-              <div class="text-[11px] text-gray-500 mt-0.5">${o.rows.length} आइटम · Qty ${o.totalQty || 0} · ${esc(o.dateDisplay)}</div>
+      $('dashRecentOrders').innerHTML = todayOrders.slice(0, 8).map(o => `
+        <div class="rounded-xl border border-[#e2ebe6] bg-[#fcfefd] p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-extrabold text-sm text-brand-800">${esc(o.party.name)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 text-[10px] font-bold">🏢 ${esc(o.firmName || 'GAUTAM AGENCIES')}</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm text-brand-700">₹${formatINR(tot)}</span>
-              <button type="button" data-dash-action="edit" data-id="${esc(o.orderId)}" class="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold">खोलें / एडिट</button>
-              <button type="button" data-dash-action="wa" data-id="${esc(o.orderId)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">WhatsApp पार्टी</button>
-            </div>
+            <div class="text-[11px] text-gray-500 mt-0.5">${o.rows.length} आइटम · Qty ${o.totalQty || 0} · ${esc(o.dateDisplay)}</div>
           </div>
-        `;
-      }).join('');
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm text-brand-700">${money(o.total)}</span>
+            <button type="button" data-dash-action="edit" data-id="${esc(o.orderId)}" class="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold">खोलें / एडिट</button>
+            <button type="button" data-dash-action="wa" data-id="${esc(o.orderId)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">WhatsApp पार्टी</button>
+          </div>
+        </div>
+      `).join('');
     }
   }
 
   $('dashRecentOrders').addEventListener('click', e => {
     const btn = e.target.closest('[data-dash-action]');
     if (!btn) return;
-    if (btn.dataset.dashAction === 'edit') loadOrderForEdit(btn.dataset.id);
-    else if (btn.dataset.dashAction === 'wa') {
-      const o = state.orders.find(x => x.orderId === btn.dataset.id);
+    const action = btn.dataset.dashAction;
+    const id = btn.dataset.id;
+    if (action === 'edit') loadOrderForEdit(id);
+    else if (action === 'wa') {
+      const o = state.orders.find(x => x.orderId === id);
       if (o) openWhatsAppParty(o);
     }
   });
@@ -1392,7 +1170,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = String(balance || '').trim();
     if (!b || b === '0' || b === '0.00') return '';
     const isCr = /cr/i.test(b);
-    const cls = isCr ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+    const cls = isCr
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      : 'bg-rose-50 text-rose-700 border-rose-200';
     return `<span class="px-1.5 py-0.5 rounded-full border text-[10px] font-extrabold shrink-0 ${cls}">₹${esc(b.replace(/^₹\s*/, ''))}</span>`;
   }
 
@@ -1415,17 +1195,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const menu = $('partyDropdownMenu');
     const isHidden = menu.classList.contains('hidden');
     const shouldOpen = forceOpen !== undefined ? forceOpen : isHidden;
-    if (shouldOpen === !isHidden) return;
     menu.classList.toggle('hidden', !shouldOpen);
     $('partyDropdownBtn').setAttribute('aria-expanded', String(shouldOpen));
     $('partyDropdownArrow').style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
     if (shouldOpen) {
-      pushOverlayHistoryIfNeeded();
       $('partyDropdownSearch').value = '';
       renderPartyDropdownList('');
       setTimeout(() => $('partyDropdownSearch').focus(), 40);
-    } else {
-      syncOverlayHistoryOnUiClose();
     }
   }
 
@@ -1494,9 +1270,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = Math.max(0, Number(mrp) || 0);
     const mrg = Math.max(0, Number(margin) || 0);
     const sch = Math.max(0, Number(scheme) || 0);
-    const afterMargin = m / (1 + mrg / 100);
-    const calcNet = afterMargin * (1 - sch / 100);
-    return Math.max(0, calcNet);
+    const postMargin = m / (1 + mrg / 100);
+    const net = postMargin * (1 - sch / 100);
+    return Math.max(0, net);
   }
 
   function addItemRow(data = {}, skipBuffer = false) {
@@ -1555,7 +1331,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const schemeEl = rowEl.querySelector('.inp-scheme');
     const netRateEl = rowEl.querySelector('.inp-netrate');
 
-    if (data.exactNetRate !== undefined) netRateEl.dataset.exactNet = String(data.exactNetRate);
+    if (data.exactNetRate !== undefined) {
+      netRateEl.dataset.exactNet = String(data.exactNetRate);
+    }
 
     const onFormulaInput = () => {
       const exactNet = calcExactNetRate(mrpEl.value, marginEl.value, schemeEl.value);
@@ -1570,7 +1348,7 @@ document.addEventListener('DOMContentLoaded', () => {
     marginEl.addEventListener('input', onFormulaInput);
     schemeEl.addEventListener('input', onFormulaInput);
 
-    // Direct manual Net Rate editing — always open and preserved
+    // Direct manual Net Rate editing — NEVER overwritten
     netRateEl.addEventListener('input', () => {
       netRateEl.dataset.manual = 'true';
       netRateEl.dataset.exactNet = String(Math.max(0, Number(netRateEl.value) || 0));
@@ -1626,7 +1404,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('summaryTotalItems').textContent = totalItems;
     $('summaryTotalQty').textContent = totalQty;
     $('summaryTotalFree').textContent = totalFree > 0 ? `(+${totalFree} Free)` : '';
-    $('grandTotalDisplay').textContent = '₹' + formatINR(grandTotal);
+    $('grandTotalDisplay').textContent = money(grandTotal);
 
     if (!skipBuffer) saveActiveBuffer();
   }
@@ -1672,7 +1450,9 @@ document.addEventListener('DOMContentLoaded', () => {
       rows: collectCurrentRows()
     };
     safeSetItem(KEYS.BUFFER, JSON.stringify(buf));
-    if (buf.partyName || buf.rows.length) $('autoDraftBadge').classList.remove('hidden');
+    if (buf.partyName || buf.rows.length) {
+      $('autoDraftBadge').classList.remove('hidden');
+    }
   }
 
   function restoreActiveBuffer() {
@@ -1739,7 +1519,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   $('clearOrderBtn').addEventListener('click', async () => {
-    if (state.isFormDirty && ($('orderPartyName').value.trim() || collectCurrentRows().length)) {
+    if (state.isFormDirty && ( $('orderPartyName').value.trim() || collectCurrentRows().length )) {
       const ok = await askConfirm('नई एंट्री / साफ करें?', 'मौजूदा फॉर्म का डेटा साफ हो जाएगा।');
       if (!ok) return;
     }
@@ -1778,10 +1558,10 @@ document.addEventListener('DOMContentLoaded', () => {
     state.isFormDirty = false;
     persistState();
     saveActiveBuffer();
-    showToast('ड्राफ्ट सेव हो गया!', '🗂️');
+    showToast('ड्राफ्ट सेव हो गया!', '📂');
   });
 
-  // Save Final Order + Immediate Google Sheet Sync
+  // Save Final Order (stays on Order Diary cleanly, resets form for next entry)
   $('saveOrderBtn').addEventListener('click', async () => {
     const partyName = $('orderPartyName').value.trim();
     if (!partyName) {
@@ -1798,15 +1578,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalFree = rows.reduce((s, r) => s + r.free, 0);
     const existing = state.editingOrderId ? state.orders.find(o => o.orderId === state.editingOrderId) : null;
     const activeFirm = getActiveFirm();
-    const now = new Date();
 
     const orderObj = {
       orderId: existing ? existing.orderId : String(Date.now()),
       firmId: activeFirm.id,
       firmName: activeFirm.name,
       dateKey: existing ? existing.dateKey : getLocalDateKey(0),
-      dateDisplay: formatDateTime(now),
-      timeDisplay: formatTimeOnly(now),
+      dateDisplay: formatDateTime(new Date()),
       staffName: state.staff?.name || '',
       staffMobile: state.staff?.mobile || '',
       party: {
@@ -1837,15 +1615,22 @@ document.addEventListener('DOMContentLoaded', () => {
     autoPurgeOldLocalOrders();
     persistState();
     resetOrderForm();
-    showToast(`${orderObj.party.name} का ऑर्डर (₹${formatINR(orderObj.total)}) सेव हो गया!`, '✅');
+    showToast(`${orderObj.party.name} का ऑर्डर (${money(orderObj.total)}) सेव हो गया!`, '✅');
 
-    if (state.sheetUrl) {
+    if (state.cloudUrl) {
       const ok = await syncOrderToCloud(orderObj);
       if (ok) showToast('Google Sheet पर भी सिंक हो गया!', '☁️');
     }
   });
 
-  // Safe Order Totals Recalculation
+  // WhatsApp Party (Single Order)
+  function formatINR(n) {
+    return (Number(n) || 0).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
   function computeOrderTotals(o) {
     const rawRows = Array.isArray(o && o.rows) ? o.rows : [];
     let sum = 0;
@@ -1856,26 +1641,39 @@ document.addEventListener('DOMContentLoaded', () => {
       const margin = Math.max(0, Number(r.margin) || 0);
       const scheme = Math.max(0, Number(r.scheme) || 0);
       let effNet = 0;
-      if (r.manual && Number(r.netRate) > 0) effNet = Number(r.netRate);
-      else if (Number(r.exactNetRate) > 0) effNet = Number(r.exactNetRate);
-      else if (Number(r.netRate) > 0) effNet = Number(r.netRate);
-      else if (mrp > 0) effNet = calcExactNetRate(mrp, margin, scheme);
+      if (r.manual && Number(r.netRate) > 0) {
+        effNet = Number(r.netRate);
+      } else if (Number(r.exactNetRate) > 0) {
+        effNet = Number(r.exactNetRate);
+      } else if (Number(r.netRate) > 0) {
+        effNet = Number(r.netRate);
+      } else if (mrp > 0) {
+        effNet = calcExactNetRate(mrp, margin, scheme);
+      }
       const lineAmount = num2(effNet * qty);
       sum += lineAmount;
-      return { ...r, qty, free, mrp, margin, scheme, netRate: num2(effNet), amount: lineAmount };
+      return {
+        ...r,
+        qty,
+        free,
+        mrp,
+        margin,
+        scheme,
+        netRate: num2(effNet),
+        amount: lineAmount
+      };
     });
     const partyTotal = rows.length ? num2(sum) : num2(o && o.total ? o.total : 0);
     return { rows, partyTotal };
   }
 
-  // Single-Party WhatsApp Message
   function buildSingleOrderText(o) {
     const { rows, partyTotal } = computeOrderTotals(o);
     const firmName = o.firmName || getActiveFirm().name;
-    const dateStr = formatDateDDMMYYYY(o.dateKey || getLocalDateKey(0));
+    const dateOnly = o.dateKey || getLocalDateKey(0);
     const lines = [
       `*${firmName}*`,
-      `तारीख: ${dateStr}`,
+      `तारीख: ${dateOnly}`,
       '------------------------------',
       `पार्टी: *${o.party.name}*`
     ];
@@ -1888,8 +1686,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     rows.forEach((r, i) => {
       const packStr = r.pack ? ` (${r.pack})` : '';
-      const freeStr = r.free > 0 ? ` (+${r.free} Free)` : '';
-      lines.push(`${i + 1}. ${r.item}${packStr} × ${r.qty}${freeStr} @ ₹${formatINR(r.netRate)} = ₹${formatINR(r.amount)}`);
+      const freeStr = r.free > 0 ? ` +${r.free} Free` : '';
+      lines.push(`${i + 1}. *${r.item}*${packStr}`);
+      lines.push(`   Qty: ${r.qty}${freeStr} | रेट: ₹${formatINR(r.netRate)} | अमाउंट: ₹${formatINR(r.amount)}`);
     });
 
     lines.push('━━━━━━━━━━━━━━━━');
@@ -1913,9 +1712,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!name || !rows.length) {
       return showToast('पहले पार्टी का नाम और कम से कम 1 आइटम भरें।', '⚠️');
     }
-    openWhatsAppParty({
+    const snapshot = {
       firmName: getActiveFirm().name,
-      dateKey: getLocalDateKey(0),
+      dateDisplay: formatDateTime(new Date()),
       staffName: state.staff?.name || '',
       party: {
         name,
@@ -1926,7 +1725,8 @@ document.addEventListener('DOMContentLoaded', () => {
       remark: $('orderRemark').value.trim(),
       rows,
       total: num2(rows.reduce((s, r) => s + r.amount, 0))
-    });
+    };
+    openWhatsAppParty(snapshot);
   });
 
   /* ============================================================================
@@ -2005,9 +1805,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  $('partyLoadMoreBtn').addEventListener('click', () => { state.partyVisibleCount += state.partyPageSize; renderPartyCards(); });
-  $('partySearchInput').addEventListener('input', () => { state.partyVisibleCount = state.partyPageSize; renderPartyCards(); });
-  $('partyStationFilter').addEventListener('change', () => { state.partyVisibleCount = state.partyPageSize; renderPartyCards(); });
+  $('partyLoadMoreBtn').addEventListener('click', () => {
+    state.partyVisibleCount += state.partyPageSize;
+    renderPartyCards();
+  });
+
+  $('partySearchInput').addEventListener('input', () => {
+    state.partyVisibleCount = state.partyPageSize;
+    renderPartyCards();
+  });
+
+  $('partyStationFilter').addEventListener('change', () => {
+    state.partyVisibleCount = state.partyPageSize;
+    renderPartyCards();
+  });
 
   $('clearAllPartiesBtn').addEventListener('click', async () => {
     if (!state.parties.length) return showToast('पार्टी लिस्ट पहले से खाली है।', 'ℹ️');
@@ -2024,10 +1835,12 @@ document.addEventListener('DOMContentLoaded', () => {
   $('partyCardsGrid').addEventListener('click', async e => {
     const btn = e.target.closest('[data-party-action]');
     if (!btn) return;
-    const p = state.parties.find(x => x.id === btn.dataset.id);
+    const action = btn.dataset.partyAction;
+    const id = btn.dataset.id;
+    const p = state.parties.find(x => x.id === id);
     if (!p) return;
 
-    if (btn.dataset.partyAction === 'order') {
+    if (action === 'order') {
       $('partyDropdownLabel').textContent = p.name;
       $('orderPartyName').value = p.name;
       $('orderPartyMobile').value = p.mobile || '';
@@ -2036,17 +1849,17 @@ document.addEventListener('DOMContentLoaded', () => {
       saveActiveBuffer();
       switchTab('order');
       showToast(`पार्टी चुनी गई: ${p.name}`, '👥');
-    } else if (btn.dataset.partyAction === 'edit') {
+    } else if (action === 'edit') {
       $('editPartyId').value = p.id;
       $('editPartyName').value = p.name;
       $('editPartyMobile').value = p.mobile || '';
       $('editPartyLocation').value = p.location || '';
       $('editPartyBalance').value = p.balance || '';
       openModal('editPartyModal');
-    } else if (btn.dataset.partyAction === 'delete') {
+    } else if (action === 'delete') {
       const ok = await askConfirm('पार्टी डिलीट करें?', `क्या आप "${p.name}" को हटाना चाहते हैं?`);
       if (!ok) return;
-      state.parties = state.parties.filter(x => x.id !== p.id);
+      state.parties = state.parties.filter(x => x.id !== id);
       persistState();
       populateStationFilter();
       renderPartyCards();
@@ -2060,9 +1873,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const location = $('newPartyLocation').value.trim();
     const balance = $('newPartyBalance').value.trim();
     if (!name) return showToast('पार्टी का नाम लिखें।', '⚠️');
-    if (state.parties.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) {
-      return showToast('यह पार्टी पहले से मौजूद है।', '⚠️');
-    }
+    const dup = state.parties.some(p => p.name.trim().toLowerCase() === name.toLowerCase());
+    if (dup) return showToast('यह पार्टी पहले से मौजूद है।', '⚠️');
 
     state.parties.unshift({ id: 'P_' + Date.now(), name, mobile, location, code: '', balance });
     persistState();
@@ -2094,7 +1906,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const csv = 'Party Name,Mobile,Location\nSharma Kirana Store,9876543210,Nokha\nGupta General Stores,9876501234,Bikaner\nMahadev Traders,9829011223,Deshnok';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'gautam_agencies_party_sample.csv';
+    a.download = 'order_diary_party_sample.csv';
     a.click();
   });
 
@@ -2102,7 +1914,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const f = $('partyFileInput').files[0];
     if (!f) return showToast('पहले Excel या CSV फाइल चुनें।', '⚠️');
     if (typeof XLSX === 'undefined') {
-      return showToast('Excel लाइब्रेरी लोड हो रही है, कृपया कुछ सेकंड बाद प्रयास करें।', '⚠️');
+      return showToast('Excel लाइब्रेरी लोड हो रही है, कृपया कुछ सेकंड बाद दोबारा प्रयास करें।', '⚠️');
     }
     try {
       const data = await f.arrayBuffer();
@@ -2190,7 +2002,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const newP = {
             id: 'P_' + Date.now() + '_' + i,
-            name: rawName, mobile, location, code: rawCode, balance: rawBal
+            name: rawName,
+            mobile,
+            location,
+            code: rawCode,
+            balance: rawBal
           };
           state.parties.push(newP);
           byName.set(nameKey, newP);
@@ -2238,12 +2054,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="text-xs text-gray-500 mt-0.5">📍 ${esc(d.party.location || '-')} · 🕒 ${esc(d.updatedAt)}</div>
           </div>
           <div class="text-right shrink-0">
-            <div class="font-extrabold text-base text-brand-700">₹${formatINR(d.total)}</div>
+            <div class="font-extrabold text-base text-brand-700">${money(d.total)}</div>
             <div class="text-[11px] text-gray-500">${d.rows.length} आइटम</div>
           </div>
         </div>
         <div class="flex gap-2 pt-2 border-t border-[#e2ebe6]">
-          <button type="button" data-draft-action="resume" data-id="${esc(d.draftId)}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">✏️ खोलें / पूरा करें</button>
+          <button type="button" data-draft-action="resume" data-id="${esc(d.draftId)}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">✏️ खोलें / एडिट</button>
           <button type="button" data-draft-action="delete" data-id="${esc(d.draftId)}" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🗑️ डिलीट</button>
         </div>
       </div>
@@ -2253,9 +2069,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('draftsListContainer').addEventListener('click', async e => {
     const btn = e.target.closest('[data-draft-action]');
     if (!btn) return;
+    const action = btn.dataset.draftAction;
     const id = btn.dataset.id;
 
-    if (btn.dataset.draftAction === 'resume') {
+    if (action === 'resume') {
       const d = state.drafts.find(x => x.draftId === id);
       if (!d) return;
       if (d.firmId && state.firms.some(f => f.id === d.firmId)) {
@@ -2279,8 +2096,8 @@ document.addEventListener('DOMContentLoaded', () => {
       else addItemRow({}, true);
       recalculateTotals();
       switchTab('order');
-      showToast('ड्राफ्ट खुल गया।', '🗂️');
-    } else if (btn.dataset.draftAction === 'delete') {
+      showToast('ड्राफ्ट खुल गया।', '📂');
+    } else if (action === 'delete') {
       const ok = await askConfirm('ड्राफ्ट डिलीट करें?', 'क्या आप यह ड्राफ्ट हटाना चाहते हैं?');
       if (!ok) return;
       state.drafts = state.drafts.filter(x => x.draftId !== id);
@@ -2313,10 +2130,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function getTargetBatchOrders() {
-    const filtered = getFilteredSavedOrders();
-    const checked = filtered.filter(o => state.selectedOrderIds.has(o.orderId));
-    return checked.length ? checked : filtered;
+  function getCheckedFilteredOrders() {
+    return getFilteredSavedOrders().filter(o => state.selectedOrderIds.has(o.orderId));
   }
 
   function updateSelectionToolbar() {
@@ -2340,13 +2155,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('savedOrdersContainer').innerHTML = list.map(o => {
       const checked = state.selectedOrderIds.has(o.orderId);
-      const { rows, partyTotal } = computeOrderTotals(o);
       const syncHtml = o.synced
-        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ Sheet Synced</span>'
-        : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">⏳ Pending Sync</span>';
+        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">☁️ Synced</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">📱 Local</span>';
 
-      const itemsPreview = rows.slice(0, 3).map(r => `${esc(r.item)} (${r.qty}${r.free > 0 ? `+${r.free}F` : ''} × ₹${num2(r.netRate).toFixed(2)})`).join(' · ');
-      const moreCount = rows.length > 3 ? ` +${rows.length - 3} और` : '';
+      const itemsPreview = o.rows.slice(0, 3).map(r => `${esc(r.item)} (${r.qty}${r.free > 0 ? `+${r.free}F` : ''} × ₹${num2(r.netRate).toFixed(2)})`).join(' · ');
+      const moreCount = o.rows.length > 3 ? ` +${o.rows.length - 3} और` : '';
 
       return `
         <div class="rounded-2xl border ${checked ? 'border-brand-500 bg-brand-50/40' : 'border-[#e2ebe6] bg-[#fcfefd]'} p-4 transition">
@@ -2371,8 +2185,8 @@ document.addEventListener('DOMContentLoaded', () => {
                   </div>
                 </div>
                 <div class="text-right shrink-0">
-                  <div class="text-lg font-extrabold text-brand-700">₹${formatINR(partyTotal)}</div>
-                  <div class="text-[11px] text-gray-500">${rows.length} आइटम · Qty ${o.totalQty || 0}${o.totalFree > 0 ? `+${o.totalFree}F` : ''}</div>
+                  <div class="text-lg font-extrabold text-brand-700">${money(o.total)}</div>
+                  <div class="text-[11px] text-gray-500">${o.rows.length} आइटम · Qty ${o.totalQty || 0}${o.totalFree > 0 ? `+${o.totalFree}F` : ''}</div>
                 </div>
               </div>
 
@@ -2394,7 +2208,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!o) return;
     if (o.firmName) {
       const f = state.firms.find(x => x.name === o.firmName);
-      if (f) { state.activeFirmId = f.id; renderFirmDropdown(); }
+      if (f) {
+        state.activeFirmId = f.id;
+        renderFirmDropdown();
+      }
     }
     state.editingOrderId = o.orderId;
     state.activeDraftId = null;
@@ -2418,23 +2235,25 @@ document.addEventListener('DOMContentLoaded', () => {
   $('savedOrdersContainer').addEventListener('change', e => {
     const chk = e.target.closest('[data-order-chk]');
     if (!chk) return;
-    if (chk.checked) state.selectedOrderIds.add(chk.dataset.orderChk);
-    else state.selectedOrderIds.delete(chk.dataset.orderChk);
+    const id = chk.dataset.orderChk;
+    if (chk.checked) state.selectedOrderIds.add(id);
+    else state.selectedOrderIds.delete(id);
     renderSavedOrders();
   });
 
   $('savedOrdersContainer').addEventListener('click', async e => {
     const btn = e.target.closest('[data-saved-action]');
     if (!btn) return;
+    const action = btn.dataset.savedAction;
     const id = btn.dataset.id;
 
-    if (btn.dataset.savedAction === 'edit') loadOrderForEdit(id);
-    else if (btn.dataset.savedAction === 'wa') {
+    if (action === 'edit') loadOrderForEdit(id);
+    else if (action === 'wa') {
       const o = state.orders.find(x => x.orderId === id);
       if (o) openWhatsAppParty(o);
-    } else if (btn.dataset.savedAction === 'pdf') {
+    } else if (action === 'pdf') {
       downloadSinglePdf(id);
-    } else if (btn.dataset.savedAction === 'delete') {
+    } else if (action === 'delete') {
       const ok = await askConfirm('ऑर्डर डिलीट करें?', 'यह ऑर्डर फोन की सेव लिस्ट से हट जाएगा।');
       if (!ok) return;
       state.orders = state.orders.filter(x => x.orderId !== id);
@@ -2461,18 +2280,21 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSavedOrders();
   });
 
-  // Bulk WhatsApp Group Share (Exact Format: Firm Name & Date ONCE, no date per party, guaranteed party total)
+  // Bulk WhatsApp Group Share
   $('bulkWaGroupBtn').addEventListener('click', () => {
-    const selected = getTargetBatchOrders();
-    if (!selected.length) return showToast('WhatsApp ग्रुप में भेजने के लिए कोई ऑर्डर नहीं है।', '⚠️');
+    const selected = getCheckedFilteredOrders();
+    if (!selected.length) {
+      return showToast('कृपया कम से कम 1 ऑर्डर चेकबॉक्स से चुनें या "सभी चुनें" दबाएं।', '⚠️');
+    }
 
     const todayKey = getLocalDateKey(0);
     const filterDate = $('filterDateInput').value;
     const uniqueDates = Array.from(new Set(selected.map(o => o.dateKey).filter(Boolean)));
-    const headerDateKey = filterDate || (uniqueDates.length === 1 ? uniqueDates[0] : todayKey);
-    const headerDateStr = formatDateDDMMYYYY(headerDateKey);
-    const summaryDatePhrase = headerDateKey === todayKey ? 'आज के' : `${headerDateStr} के`;
+    const headerDate = filterDate || (uniqueDates.length === 1 ? uniqueDates[0] : todayKey);
+    const isToday = headerDate === todayKey;
+    const summaryDatePhrase = isToday ? 'आज' : headerDate;
 
+    // Group orders by firm so each firm name appears ONLY ONCE
     const firmGroups = new Map();
     selected.forEach(o => {
       const fName = o.firmName || getActiveFirm().name;
@@ -2482,13 +2304,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const lines = [];
     if (firmGroups.size === 1) {
-      const singleFirm = Array.from(firmGroups.keys())[0];
-      lines.push(`*${singleFirm} - ग्रुप ऑर्डर समरी*`);
-      lines.push(`तारीख: ${headerDateStr}`);
+      const singleFirmName = Array.from(firmGroups.keys())[0];
+      lines.push(`*${singleFirmName}*`);
+      lines.push('*ग्रुप ऑर्डर समरी*');
+      lines.push(`तारीख: ${headerDate}`);
       lines.push('━━━━━━━━━━━━━━━━');
     } else {
       lines.push('*ग्रुप ऑर्डर समरी*');
-      lines.push(`तारीख: ${headerDateStr}`);
+      lines.push(`तारीख: ${headerDate}`);
       lines.push('━━━━━━━━━━━━━━━━');
     }
 
@@ -2496,7 +2319,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let globalIdx = 0;
 
     firmGroups.forEach((groupOrders, fName) => {
-      if (firmGroups.size > 1) lines.push(`\n*🏢 ${fName}*`);
+      if (firmGroups.size > 1) {
+        lines.push(`\n*🏢 ${fName}*`);
+      }
 
       groupOrders.forEach(o => {
         globalIdx++;
@@ -2504,12 +2329,13 @@ document.addEventListener('DOMContentLoaded', () => {
         grandTotal = num2(grandTotal + partyTotal);
 
         lines.push(`\n*${globalIdx}. ${o.party.name}*`);
-        if (o.party.location) lines.push(`पता: ${o.party.location}`);
-        if (o.party.mobile) lines.push(`मोबाइल: ${o.party.mobile}`);
+        if (o.party.location) {
+          lines.push(`पता: ${o.party.location}`);
+        }
         rows.forEach(r => {
           const packStr = r.pack ? ` (${r.pack})` : '';
-          const freeStr = r.free > 0 ? ` (+${r.free} Free)` : '';
-          lines.push(`• ${r.item}${packStr} × ${r.qty}${freeStr} @ ₹${formatINR(r.netRate)} = ₹${formatINR(r.amount)}`);
+          const freeStr = r.free > 0 ? ` +${r.free} Free` : '';
+          lines.push(`• ${r.item}${packStr} | Qty: ${r.qty}${freeStr} | रेट: ₹${formatINR(r.netRate)} | अमाउंट: ₹${formatINR(r.amount)}`);
         });
         lines.push(`*पार्टी टोटल: ₹${formatINR(partyTotal)}*`);
       });
@@ -2517,12 +2343,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     lines.push('\n━━━━━━━━━━━━━━━━');
     lines.push(`*कुल ऑर्डर: ${selected.length} | कुल टोटल: ₹${formatINR(grandTotal)}*`);
-    lines.push(`*समरी:* ${summaryDatePhrase} ${selected.length} बिलों की कुल सेल ₹${formatINR(grandTotal)} है।`);
+    lines.push(`*समरी:* ${summaryDatePhrase} के ${selected.length} बिलों की कुल सेल ₹${formatINR(grandTotal)} है।`);
 
     window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
   });
 
-  // PDF Export (html2pdf.js)
+  // PDF Export (html2pdf.js with graceful window.print() fallback)
   function renderOrderPdfHtml(o, prefix = '') {
     const { rows, partyTotal } = computeOrderTotals(o);
     const rowsHtml = rows.map((r, i) => `
@@ -2535,7 +2361,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td style="border:1px solid #d7ece0;padding:5px;text-align:right;">${r.margin > 0 ? r.margin + '%' : '-'}</td>
         <td style="border:1px solid #d7ece0;padding:5px;text-align:right;">${r.scheme > 0 ? r.scheme + '%' : '-'}</td>
         <td style="border:1px solid #d7ece0;padding:5px;text-align:right;font-weight:700;">${num2(r.netRate).toFixed(2)}</td>
-        <td style="border:1px solid #d7ece0;padding:5px;text-align:right;font-weight:700;">₹${formatINR(r.amount)}</td>
+        <td style="border:1px solid #d7ece0;padding:5px;text-align:right;font-weight:700;">₹${num2(r.amount).toFixed(2)}</td>
       </tr>
     `).join('');
 
@@ -2543,7 +2369,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div style="margin-bottom:14px;page-break-inside:avoid;">
         <div style="background:#eef7f2;border:1px solid #b3dcc6;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-size:13px;font-weight:800;color:#0f5132;">${prefix}${esc(o.party.name)} <span style="font-size:10px;background:#146c43;color:#fff;padding:2px 6px;border-radius:8px;">${esc(o.firmName || getActiveFirm().name)}</span></div>
+            <div style="font-size:13px;font-weight:800;color:#0e5133;">${prefix}${esc(o.party.name)} <span style="font-size:10px;background:#146c43;color:#fff;padding:2px 6px;border-radius:8px;">${esc(o.firmName || getActiveFirm().name)}</span></div>
             <div style="font-size:10px;color:#4b5563;">मोबाइल: ${esc(o.party.mobile || '-')} | लोकेशन: ${esc(o.party.location || '-')} | पेमेंट: ${esc(o.paymentMode || 'Credit')}</div>
           </div>
           <div style="text-align:right;">
@@ -2606,13 +2432,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const o = state.orders.find(x => x.orderId === orderId);
     if (!o) return;
     const html = `
-      <div style="background:#0f5132;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="background:#0e5133;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:18px;font-weight:800;">${esc(o.firmName || getActiveFirm().name)}</div>
           <div style="font-size:11px;opacity:0.9;">ऑर्डर बुकिंग स्लिप</div>
         </div>
         <div style="text-align:right;font-size:10px;">
-          <div>तारीख: ${esc(formatDateDDMMYYYY(o.dateKey))}</div>
+          <div>तारीख: ${esc(o.dateKey)}</div>
           <div>Order #${esc(o.orderId.slice(-6))}</div>
         </div>
       </div>
@@ -2623,19 +2449,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   $('bulkPdfBtn').addEventListener('click', () => {
-    const list = getTargetBatchOrders();
+    const checked = getCheckedFilteredOrders();
+    const list = checked.length ? checked : getFilteredSavedOrders();
     if (!list.length) return showToast('PDF के लिए कोई ऑर्डर नहीं है।', '⚠️');
 
-    const grand = num2(list.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0));
+    const grand = num2(list.reduce((s, o) => s + (Number(o.total) || 0), 0));
     const html = `
-      <div style="background:#0f5132;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="background:#0e5133;color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:18px;font-weight:800;">ORDER DIARY REPORT</div>
           <div style="font-size:10px;opacity:0.9;">कुल ऑर्डर: ${list.length}</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:10px;opacity:0.9;">कुल टोटल</div>
-          <div style="font-size:16px;font-weight:800;">₹${formatINR(grand)}</div>
+          <div style="font-size:10px;opacity:0.9;">ग्रैंड टोटल</div>
+          <div style="font-size:16px;font-weight:800;">₹${grand.toFixed(2)}</div>
         </div>
       </div>
       ${list.map((o, i) => renderOrderPdfHtml(o, `${i + 1}. `)).join('')}
@@ -2645,7 +2472,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Bulk Excel Export
   $('bulkExcelBtn').addEventListener('click', () => {
-    const list = getTargetBatchOrders();
+    const checked = getCheckedFilteredOrders();
+    const list = checked.length ? checked : getFilteredSavedOrders();
     if (!list.length) return showToast('Excel के लिए कोई ऑर्डर नहीं है।', '⚠️');
     if (typeof XLSX === 'undefined') {
       return showToast('Excel लाइब्रेरी लोड हो रही है, कृपया कुछ सेकंड बाद प्रयास करें।', '⚠️');
@@ -2663,12 +2491,12 @@ document.addEventListener('DOMContentLoaded', () => {
       'Payment': o.paymentMode || 'Credit',
       'Items': o.rows.length,
       'Total Qty': o.totalQty || 0,
-      'Grand Total (Rs)': computeOrderTotals(o).partyTotal
+      'Grand Total (Rs)': num2(o.total)
     }));
 
     const itemRows = [];
     list.forEach(o => {
-      computeOrderTotals(o).rows.forEach(r => {
+      o.rows.forEach(r => {
         itemRows.push({
           'Company/Firm': o.firmName || getActiveFirm().name,
           'Date': o.dateKey,
@@ -2695,7 +2523,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ============================================================================
-     8. STAFF LOGIN MODAL & SETTINGS / GOOGLE SHEETS LIVE SYNC
+     8. STAFF LOGIN MODAL & SETTINGS MODAL (GOOGLE SHEETS SYNC)
   ============================================================================ */
   function renderStaffHeader() {
     if (state.staff && state.staff.name) {
@@ -2705,7 +2533,7 @@ document.addEventListener('DOMContentLoaded', () => {
       $('staffPassInput').value = state.staff.pass || '';
       $('staffLogoutBtn').classList.remove('hidden');
     } else {
-      $('staffHeaderLabel').textContent = 'स्टाफ लॉगिन';
+      $('staffHeaderLabel').textContent = 'लॉगिन';
       $('staffNameInput').value = '';
       $('staffMobileInput').value = '';
       $('staffPassInput').value = '';
@@ -2713,12 +2541,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  $('staffHeaderBtn').addEventListener('click', () => { renderStaffHeader(); openModal('staffModal'); });
+  $('staffHeaderBtn').addEventListener('click', () => {
+    renderStaffHeader();
+    openModal('staffModal');
+  });
 
   $('openSettingsBtn').addEventListener('click', () => {
-    $('cloudUrlInput').value = state.sheetUrl || DEFAULT_SHEET_URL;
+    $('cloudUrlInput').value = state.cloudUrl;
     $('codeGsTextarea').value = APPS_SCRIPT_CODE;
-    updateNavBadges();
     openModal('settingsModal');
   });
 
@@ -2746,93 +2576,47 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $('saveCloudUrlBtn').addEventListener('click', () => {
-    const clean = normalizeUrl($('cloudUrlInput').value);
-    state.sheetUrl = clean || DEFAULT_SHEET_URL;
-    safeSetItem(KEYS.SHEET_URL, state.sheetUrl);
-    $('cloudUrlInput').value = state.sheetUrl;
-    showToast('Google Sheet URL सेव हो गया!', '☁️');
-  });
-
-  $('resetDefaultUrlBtn').addEventListener('click', () => {
-    state.sheetUrl = DEFAULT_SHEET_URL;
-    safeSetItem(KEYS.SHEET_URL, DEFAULT_SHEET_URL);
-    $('cloudUrlInput').value = DEFAULT_SHEET_URL;
-    showToast('डिफ़ॉल्ट Google Sheet URL रीसेट हो गया!', '🔄');
+    state.cloudUrl = $('cloudUrlInput').value.trim();
+    safeSetItem(KEYS.CLOUD_URL, state.cloudUrl);
+    showToast(state.cloudUrl ? 'Google Sheet URL सेव हो गया!' : 'Cloud URL हटाया गया।', '☁️');
   });
 
   async function syncOrderToCloud(orderObj) {
-    const url = normalizeUrl(state.sheetUrl || DEFAULT_SHEET_URL);
-    if (!url || !navigator.onLine) return false;
-    const payload = JSON.stringify({ action: 'saveOrder', order: orderObj });
+    if (!state.cloudUrl) return false;
     try {
-      const res = await fetch(url, {
+      await fetch(state.cloudUrl, {
         method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payload
+        body: JSON.stringify({ action: 'saveOrder', order: orderObj })
       });
-      if (res.type === 'opaque' || res.ok) {
-        try {
-          const json = await res.json();
-          if (json && json.status === 'error') return false;
-        } catch { /* opaque or non-JSON ok */ }
-        orderObj.synced = true;
-        autoPurgeOldLocalOrders();
-        persistState();
-        if (state.activeTab === 'saved') renderSavedOrders();
-        if (state.activeTab === 'dashboard') renderDashboard();
-        return true;
-      }
+      orderObj.synced = true;
+      persistState();
+      if (state.activeTab === 'saved') renderSavedOrders();
+      return true;
     } catch {
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload
-        });
-        orderObj.synced = true;
-        autoPurgeOldLocalOrders();
-        persistState();
-        if (state.activeTab === 'saved') renderSavedOrders();
-        if (state.activeTab === 'dashboard') renderDashboard();
-        return true;
-      } catch {
-        return false;
-      }
+      return false;
     }
-    return false;
   }
 
-  async function syncAllPendingOrders(showFeedback = false) {
+  $('syncPendingBtn').addEventListener('click', async () => {
+    if (!state.cloudUrl) return showToast('पहले Google Sheet Web App URL सेव करें।', '⚠️');
     const pending = state.orders.filter(o => !o.synced);
-    if (!pending.length) {
-      if (showFeedback) showToast('सभी ऑर्डर पहले से Google Sheet पर सिंक हैं!', '☁️');
-      return;
-    }
-    if (!navigator.onLine) {
-      if (showFeedback) showToast('इंटरनेट उपलब्ध नहीं है। ऑनलाइन आते ही अपने-आप सिंक होगा।', '⚠️');
-      return;
-    }
-    if (showFeedback) showToast(`${pending.length} ऑर्डर सिंक हो रहे हैं...`, '☁️');
+    if (!pending.length) return showToast('सभी ऑर्डर पहले से सिंक हैं!', '☁️');
+    showToast(`${pending.length} ऑर्डर सिंक हो रहे हैं...`, '☁️');
     let count = 0;
     for (const o of pending) {
       if (await syncOrderToCloud(o)) count++;
     }
-    autoPurgeOldLocalOrders();
-    persistState();
-    if (showFeedback) showToast(`${count} ऑर्डर Google Sheet पर सिंक हो गए!`, '✅');
-  }
-
-  $('syncPendingBtn').addEventListener('click', () => syncAllPendingOrders(true));
+    showToast(`${count} ऑर्डर Google Sheet पर सिंक हो गए!`, '✅');
+  });
 
   $('copyCodeGsBtn').addEventListener('click', () => {
     const ta = $('codeGsTextarea');
     ta.select();
     document.execCommand('copy');
-    showToast('2-Way Google Apps Script कोड कॉपी हो गया!', '📋');
+    showToast('Google Apps Script कोड कॉपी हो गया!', '📋');
   });
-
-  window.addEventListener('online', () => syncAllPendingOrders(false));
 
   /* ============================================================================
      BOOT APP
@@ -2842,15 +2626,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderStaffHeader();
   updateNavBadges();
   restoreActiveBuffer();
-  switchTab('dashboard', { isInit: true });
-
-  // Initialize clean SPA History stack so Android Chrome intercepts Back button reliably
-  try {
-    history.replaceState({ app: true, kind: 'exit-base', tab: 'dashboard' }, '', '#dashboard');
-    history.pushState({ app: true, kind: 'tab', tab: 'dashboard', depth: 0 }, '', '#dashboard');
-  } catch { /* ignore */ }
-
-  if (navigator.onLine) syncAllPendingOrders(false);
+  switchTab('dashboard');
 });
 </script>
 </body>
