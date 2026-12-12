@@ -1,1222 +1,1601 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OFFICE LIVE ESTIMATE DASHBOARD | Gautam Agencies</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>
-  if (window.tailwind) {
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif']
-          },
-          colors: {
-            brand: {
-              50: '#eef7f2',
-              100: '#d7ece0',
-              200: '#b3dcc6',
-              500: '#1a7a4c',
-              600: '#146c43',
-              700: '#0e5133',
-              800: '#0a3622'
-            }
-          }
-        }
-      }
-    };
-  }
-</script>
+<title>Office Live Estimate, Pick List & Print Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --dark: #0f172a;
+    --primary: #14532d;
+    --primary-mid: #166534;
+    --blue: #1d4ed8;
+    --amber: #d97706;
+    --red: #dc2626;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
   body {
-    background-color: #f2f6f4;
-    color: #162e23;
-    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .card-surface {
-    background: #ffffff;
-    border: 1px solid #dce6e0;
-    box-shadow: 0 2px 10px rgba(14, 81, 51, 0.05);
-  }
-  input:focus, select:focus {
-    outline: none;
-    border-color: #146c43 !important;
-    box-shadow: 0 0 0 3px rgba(20, 108, 67, 0.14);
-  }
-  .custom-checkbox {
-    width: 17px;
-    height: 17px;
-    accent-color: #146c43;
-    cursor: pointer;
+    margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+    background: var(--bg); color: var(--dark); font-size: 13px;
   }
 
-  /* ==================== ESTIMATE SLIP STYLES ==================== */
-  .estimate-paper {
-    background: #ffffff;
-    color: #111827;
-    margin: 0 auto;
-    box-sizing: border-box;
-    font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+  /* Top Header */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff; padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 40;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.2px; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(34,197,94,0.18); border: 1px solid rgba(74,222,128,0.45);
+    color: #86efac; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: blink 1.4s infinite; }
+  .live-dot.paused { background: #fbbf24; animation: none; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-dark { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-primary { background: var(--primary-mid); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red-soft { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+  .btn-light { background: #e2e8f0; color: #0f172a; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+
+  /* Compact Single-Line Live Summary Dashboard Strip */
+  .summary-strip {
+    background: #ffffff; border-bottom: 1px solid var(--border);
+    padding: 7px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .sum-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 5px 10px; font-size: 12px;
+  }
+  .sum-chip .lbl { color: var(--muted); font-weight: 600; }
+  .sum-chip .val { color: #0f172a; font-weight: 800; font-size: 13px; }
+  .sum-chip.amt { background: #f0fdf4; border-color: #86efac; }
+  .sum-chip.amt .val { color: #14532d; font-size: 14px; }
+  .sum-chip.sel { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+  .sum-chip.sel .val { color: #1e40af; }
+
+  /* Filter & Mode Bar */
+  .filter-bar {
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    padding: 8px 14px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .mode-tabs {
+    display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; gap: 3px;
+  }
+  .mode-tab {
+    border: none; background: transparent; padding: 5px 11px; border-radius: 7px;
+    font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; font-family: inherit;
+  }
+  .mode-tab.active { background: #fff; color: #14532d; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .mode-tab.bin.active { color: var(--red); }
+
+  .flt-ctrl {
+    padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 12px; background: #fff; color: var(--dark); font-family: inherit; outline: none;
+  }
+  .flt-ctrl:focus { border-color: var(--primary-mid); }
+
+  /* Main Split Workspace */
+  .workspace {
+    display: grid; grid-template-columns: 440px 1fr; gap: 12px;
+    padding: 12px 14px; max-width: 1550px; margin: 0 auto; align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .workspace { grid-template-columns: 1fr; }
   }
 
-  /* A4 Full */
-  .estimate-paper.paper-a4 {
-    width: 100%;
-    max-width: 100%;
-    padding: 18px 20px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 12px;
+  /* Left Pane: Orders List */
+  .left-pane {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    display: flex; flex-direction: column; max-height: calc(100vh - 175px); overflow: hidden;
   }
-  /* A5 Half */
-  .estimate-paper.paper-a5 {
-    width: 100%;
-    max-width: 490px;
-    padding: 14px 16px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 11px;
+  .bulk-bar {
+    padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
   }
-  .estimate-paper.paper-a4 table,
-  .estimate-paper.paper-a5 table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
+  .orders-scroll { overflow-y: auto; padding: 8px; flex: 1; }
+
+  .ord-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    margin-bottom: 7px; background: #fff; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex; gap: 8px; align-items: flex-start;
   }
-  .estimate-paper.paper-a4 th,
-  .estimate-paper.paper-a4 td,
-  .estimate-paper.paper-a5 th,
-  .estimate-paper.paper-a5 td {
-    border: 1px solid #94a3b8;
-    padding: 5px 6px;
-    vertical-align: top;
+  .ord-card:hover { border-color: #94a3b8; }
+  .ord-card.active { border-color: var(--primary-mid); background: #f0fdf4; box-shadow: 0 0 0 1px var(--primary-mid); }
+  .ord-card.bin-card { border-left: 4px solid var(--red); background: #fffbfb; }
+  .ord-chk { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary-mid); flex-shrink: 0; }
+  .ord-body { flex: 1; min-width: 0; }
+  .ord-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .ord-party { font-weight: 800; font-size: 13px; color: #0f172a; }
+  .ord-amt { font-weight: 900; font-size: 14px; color: #14532d; white-space: nowrap; }
+  .ord-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ord-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700;
+    padding: 2px 7px; border-radius: 99px;
   }
-  .estimate-paper.paper-a4 th,
-  .estimate-paper.paper-a5 th {
-    background: #f1f5f9;
-    font-weight: 800;
-    color: #0f172a;
+  .b-bill { background: #e2e8f0; color: #1e293b; }
+  .b-staff { background: #dbeafe; color: #1e40af; }
+  .b-pending { background: #fef3c7; color: #92400e; }
+  .b-printed { background: #dcfce7; color: #166534; }
+  .b-deleted { background: #fee2e2; color: #991b1b; }
+  .ord-quick { display: flex; gap: 4px; margin-top: 6px; justify-content: flex-end; }
+
+  /* Right Pane: Paper Controls & Live Estimate Preview */
+  .right-pane {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden;
+  }
+  .print-toolbar {
+    padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .tb-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .orient-group { display: inline-flex; background: #e2e8f0; padding: 2px; border-radius: 7px; }
+  .orient-btn {
+    border: none; background: transparent; padding: 4px 9px; font-size: 11px; font-weight: 700;
+    border-radius: 5px; cursor: pointer; color: #334155; font-family: inherit;
+  }
+  .orient-btn.active { background: #fff; color: #14532d; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+  .custom-size-bar {
+    display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+    padding: 7px 10px; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px;
+  }
+  .custom-size-bar.show { display: flex; }
+  .custom-size-bar input { width: 72px; padding: 4px 6px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 12px; }
+
+  .preview-stage {
+    background: #cbd5e1; padding: 18px; min-height: 520px;
+    display: flex; justify-content: center; align-items: flex-start; overflow: auto;
   }
 
-  /* Thermal 80mm */
-  .estimate-paper.paper-t80 {
-    width: 74mm;
-    max-width: 100%;
-    padding: 8px 7px;
-    border: 1px dashed #64748b;
-    border-radius: 4px;
-    font-size: 10.5px;
-    line-height: 1.3;
-    color: #000000;
+  /* ==================== ESTIMATE SLIP DESIGN ==================== */
+  .slip-sheet {
+    background: #fff; color: #000; box-shadow: 0 8px 26px rgba(0,0,0,0.22);
+    padding: 8mm 7mm; font-family: Arial, Helvetica, 'Noto Sans Devanagari', sans-serif;
+    border-radius: 2px; position: relative;
   }
-  /* Thermal 58mm */
-  .estimate-paper.paper-t58 {
-    width: 54mm;
-    max-width: 100%;
-    padding: 6px 5px;
-    border: 1px dashed #64748b;
-    border-radius: 4px;
-    font-size: 9px;
-    line-height: 1.25;
-    color: #000000;
+  .slip-sheet.narrow { padding: 4.5mm 4mm; }
+  .slip-sheet.tiny { padding: 3mm 2.5mm; }
+
+  .slip-ganesh { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 1px; }
+  .slip-title {
+    text-align: center; font-size: 17px; font-weight: 900; letter-spacing: 1.5px;
+    border-bottom: 1.5px solid #000; padding-bottom: 3px; margin-bottom: 5px;
   }
-  .thermal-divider {
-    border-top: 1px dashed #000000;
-    margin: 5px 0;
+  .slip-meta-row {
+    display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px;
+    margin-bottom: 4px; flex-wrap: wrap;
   }
-  .thermal-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 4px;
+  .slip-party-box {
+    border-top: 1px dashed #333; border-bottom: 1px solid #000;
+    padding: 4px 0; margin-bottom: 6px; font-size: 11.5px; line-height: 1.4;
   }
-  .thermal-table th,
-  .thermal-table td {
-    padding: 2.5px 2px;
-    text-align: left;
-    vertical-align: top;
+  .slip-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .slip-table th {
+    border-bottom: 1.2px solid #000; padding: 3.5px 2px; text-align: left; font-weight: 800;
   }
-  .thermal-table thead tr {
-    border-top: 1px dashed #000;
-    border-bottom: 1px dashed #000;
+  .slip-table td {
+    border-bottom: 1px dotted #999; padding: 3.5px 2px; vertical-align: top;
   }
-  .thermal-table tbody tr {
-    border-bottom: 1px dotted #94a3b8;
+  .slip-table .num { text-align: right; white-space: nowrap; }
+  .slip-totals {
+    border-top: 1.5px solid #000; margin-top: 5px; padding-top: 5px;
+    display: flex; justify-content: space-between; align-items: baseline; font-size: 12px;
+  }
+  .slip-grand { font-size: 15px; font-weight: 900; }
+  .slip-footer {
+    margin-top: 7px; padding-top: 4px; border-top: 1px dashed #666;
+    font-size: 10px; display: flex; justify-content: space-between; color: #222;
   }
 
-  /* ==================== REAL PRINT ENGINE ==================== */
-  #printArea {
-    display: none;
+  /* Narrow sizing overrides for Envelope #10 (105mm), A6 (105mm), 80mm, 58mm */
+  .slip-sheet.narrow .slip-ganesh { font-size: 10px; }
+  .slip-sheet.narrow .slip-title { font-size: 14px; letter-spacing: 1px; }
+  .slip-sheet.narrow .slip-meta-row, .slip-sheet.narrow .slip-party-box { font-size: 10.5px; }
+  .slip-sheet.narrow .slip-table { font-size: 10px; }
+  .slip-sheet.narrow .slip-grand { font-size: 13.5px; }
+
+  .slip-sheet.tiny .slip-ganesh { font-size: 9px; }
+  .slip-sheet.tiny .slip-title { font-size: 12.5px; letter-spacing: 0.5px; }
+  .slip-sheet.tiny .slip-meta-row, .slip-sheet.tiny .slip-party-box { font-size: 9px; }
+  .slip-sheet.tiny .slip-table { font-size: 8.8px; }
+  .slip-sheet.tiny .slip-grand { font-size: 12px; }
+
+  /* Modals */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 90;
+    background: rgba(15,23,42,0.62); align-items: center; justify-content: center; padding: 14px;
   }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: #fff; width: 100%; max-width: 960px; max-height: 92vh;
+    border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+  }
+  .modal-card.sm { max-width: 500px; }
+  .modal-head {
+    padding: 12px 16px; background: #0f172a; color: #fff;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .modal-head h2 { margin: 0; font-size: 15px; }
+  .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+  .modal-foot {
+    padding: 10px 16px; background: #f8fafc; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Pick List Tables */
+  .pl-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pl-tab {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .pl-tab.active { background: var(--primary-mid); color: #fff; border-color: var(--primary-mid); }
+  .pl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 14px; }
+  .pl-table th {
+    background: #14532d; color: #fff; padding: 7px 8px; text-align: left; font-weight: 700;
+    border: 1px solid #14532d;
+  }
+  .pl-table td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+  .pl-table tr:nth-child(even) td { background: #f8fafc; }
+  .pl-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pl-party-card {
+    border: 1px solid #cbd5e1; border-radius: 9px; margin-bottom: 10px; overflow: hidden;
+  }
+  .pl-party-hdr {
+    background: #f1f5f9; padding: 7px 10px; font-weight: 800; font-size: 12.5px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #cbd5e1;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Dedicated Print Container */
+  #printRoot { display: none; }
   @media print {
-    body {
-      background: #ffffff !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    header, main, .modal, #toast, #errorBanner {
-      display: none !important;
-    }
-    #printArea {
-      display: block !important;
-      width: 100% !important;
-    }
-    .print-slip-page {
-      page-break-after: always;
-      break-after: page;
-    }
-    .print-slip-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .estimate-paper {
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      margin: 0 auto !important;
-    }
-    .estimate-paper.paper-a4,
-    .estimate-paper.paper-a5 {
-      max-width: 100% !important;
-      padding: 0 !important;
-    }
+    body > *:not(#printRoot) { display: none !important; }
+    #printRoot { display: block !important; margin: 0; padding: 0; background: #fff; }
+    .print-page-break { page-break-after: always; break-after: page; }
+    .print-page-break:last-child { page-break-after: auto; break-after: auto; }
+    .slip-sheet { box-shadow: none !important; margin: 0 auto !important; border-radius: 0 !important; }
   }
 </style>
-<style id="dynamicPrintSize"></style>
+<style id="dynamicPageStyle"></style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-<!-- ==================== TOAST NOTIFICATION ==================== -->
-<div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 hidden bg-brand-800 text-white px-4 py-3 rounded-xl shadow-2xl border border-brand-500/40 text-sm font-medium flex items-center gap-2.5">
-  <span id="toastIcon" class="text-base shrink-0">🔔</span>
-  <span id="toastMsg" class="flex-1 leading-snug">संदेश</span>
-</div>
-
-<!-- ==================== TOP GREEN HEADER BAR ==================== -->
-<header class="bg-gradient-to-r from-[#0e5133] to-[#1a7a4c] text-white sticky top-0 z-40 shadow-md">
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-
-    <!-- Left: Title & Live Status Pill -->
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-lg shrink-0">🖨️</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-tight">OFFICE LIVE ESTIMATE DASHBOARD</h1>
-          <span id="liveStatusPill" class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-[11px] font-bold shrink-0">
-            🟢 Live Sync Active
-          </span>
-        </div>
-        <div id="lastSyncedText" class="text-[11px] text-emerald-100/85 leading-tight mt-0.5">आखिरी सिंक: अभी लोड हो रहा है...</div>
-      </div>
-    </div>
-
-    <!-- Right: Action Controls -->
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-      <button type="button" id="autoRefreshToggleBtn"
-        class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition">
-        ⏱️ Auto: ON (20s)
-      </button>
-
-      <button type="button" id="soundToggleBtn"
-        class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition">
-        🔊 साउंड ON
-      </button>
-
-      <button type="button" id="refreshBtn"
-        class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-xs font-extrabold transition">
-        🔄 रिफ्रेश करें
-      </button>
-
-      <button type="button" id="testOrderBtn"
-        class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-800 text-xs font-extrabold shadow-xs transition">
-        ＋ टेस्ट ऑर्डर (डेमो)
-      </button>
-
-      <button type="button" id="openSettingsBtn"
-        class="px-3 py-1.5 rounded-xl bg-white text-brand-700 hover:bg-brand-50 text-xs font-extrabold shadow-xs transition">
-        ⚙️ सेटिंग्स
-      </button>
-    </div>
+<!-- ==================== TOP HEADER ==================== -->
+<header class="topbar">
+  <div class="brand">
+    <h1>🖥️ ऑफिस लाइव एस्टीमेट एवं लोडिंग डैशबोर्ड</h1>
+    <span class="live-pill">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="liveStatusTxt">Live Sync</span>
+    </span>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-green" onclick="fetchOrdersFromCloud(true)">🔄 रिफ्रेश</button>
+    <button class="btn btn-dark" id="autoSyncBtn" onclick="toggleAutoSync()">⏱️ Auto: ON (20s)</button>
+    <button class="btn btn-dark" id="soundBtn" onclick="toggleSound()">🔔 साउंड: ON</button>
+    <button class="btn btn-amber" onclick="openPickListModal()">📦 Pick List / लोडिंग समरी</button>
+    <button class="btn btn-dark" onclick="openSettingsModal()">⚙️ सेटिंग्स</button>
   </div>
 </header>
 
-<!-- ==================== HELPFUL ERROR / 2-WAY SCRIPT BANNER ==================== -->
-<div id="errorBanner" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3">
-  <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
-    <div id="errorBannerText" class="leading-relaxed"></div>
-    <button type="button" id="dismissErrorBtn" class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold shrink-0">बंद करें</button>
+<!-- ==================== COMPACT LIVE SUMMARY DASHBOARD LINE ==================== -->
+<div class="summary-strip" id="summaryStrip">
+  <div class="sum-chip">
+    <span class="lbl">📋 कुल बिल:</span>
+    <span class="val" id="sumBills">0</span>
+    <span style="font-size:11px; color:#64748b;" id="sumPrintSplit">(0 Pending · 0 Printed)</span>
   </div>
+  <div class="sum-chip">
+    <span class="lbl">🧾 कुल आइटम:</span>
+    <span class="val" id="sumItems">0</span>
+  </div>
+  <div class="sum-chip">
+    <span class="lbl">📦 कुल Qty:</span>
+    <span class="val" id="sumQty">0</span>
+  </div>
+  <div class="sum-chip amt">
+    <span class="lbl">💰 कुल अमाउंट:</span>
+    <span class="val" id="sumAmount">₹0.00</span>
+  </div>
+  <div class="sum-chip sel" id="sumSelectedChip" style="display:none;">
+    <span class="lbl">☑️ चुने हुए:</span>
+    <span class="val" id="sumSelectedVal">0 बिल · ₹0</span>
+  </div>
+  <div style="margin-left:auto; font-size:11px; color:#64748b;" id="lastSyncTime">आखिरी सिंक: -</div>
 </div>
 
-<!-- ==================== MAIN WORKSPACE ==================== -->
-<main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 flex-1 space-y-4">
+<!-- ==================== FILTER & VIEW MODE BAR ==================== -->
+<div class="filter-bar">
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="modeActiveBtn" onclick="setViewMode('active')">📋 लाइव ऑर्डर (<span id="cntActive">0</span>)</button>
+    <button class="mode-tab bin" id="modeBinBtn" onclick="setViewMode('bin')">🗑️ Recycle Bin (<span id="cntBin">0</span>)</button>
+  </div>
 
-  <!-- 1. SUMMARY KPI STRIP (4 Compact Cards) -->
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between">
-      <div>
-        <div class="text-xs font-bold text-slate-500">आज के ऑर्डर</div>
-        <div id="kpiTodayOrders" class="text-2xl font-extrabold text-brand-800 mt-0.5">0</div>
-      </div>
-      <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg">📋</div>
-    </div>
+  <select id="fltDatePreset" class="flt-ctrl" onchange="onDatePresetChange()">
+    <option value="today">आज (Today)</option>
+    <option value="yesterday">कल (Yesterday)</option>
+    <option value="7days">पिछले 7 दिन</option>
+    <option value="all" selected>सभी तारीखें</option>
+    <option value="custom">कस्टम तारीख...</option>
+  </select>
+  <input type="date" id="fltCustomDate" class="flt-ctrl" style="display:none;" onchange="renderAll()">
 
-    <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between border-l-4 border-l-amber-500 bg-amber-50/50">
-      <div>
-        <div class="text-xs font-bold text-amber-800">प्रिंट बाकी (Pending)</div>
-        <div id="kpiPendingPrint" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</div>
-      </div>
-      <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">⏳</div>
-    </div>
+  <select id="fltSalesman" class="flt-ctrl" onchange="renderAll()">
+    <option value="">👤 सभी सेल्समैन</option>
+  </select>
 
-    <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between border-l-4 border-l-emerald-600 bg-emerald-50/50">
-      <div>
-        <div class="text-xs font-bold text-emerald-800">प्रिंट हो चुके (Printed)</div>
-        <div id="kpiPrintedCount" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
-      </div>
-      <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">✅</div>
-    </div>
+  <select id="fltCompany" class="flt-ctrl" onchange="renderAll()">
+    <option value="">🏢 सभी फर्में</option>
+  </select>
 
-    <div class="card-surface rounded-2xl p-3.5 flex items-center justify-between">
-      <div>
-        <div class="text-xs font-bold text-slate-500">कुल सेल वैल्यू (फ़िल्टर)</div>
-        <div id="kpiTotalValue" class="text-xl sm:text-2xl font-extrabold text-brand-700 mt-0.5 truncate">₹0.00</div>
-      </div>
-      <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg">₹</div>
-    </div>
+  <select id="fltRoute" class="flt-ctrl" onchange="renderAll()">
+    <option value="">📍 सभी रूट/लोकेशन</option>
+  </select>
+
+  <select id="fltStatus" class="flt-ctrl" onchange="renderAll()">
+    <option value="">🖨️ सभी स्टेटस</option>
+    <option value="Pending">⏳ Pending Print</option>
+    <option value="Printed">✅ Printed</option>
+  </select>
+
+  <input type="text" id="fltSearch" class="flt-ctrl" style="min-width:170px; flex:1;"
+         placeholder="खोजें: पार्टी, बिल नं, आइटम, सेल्समैन..." oninput="renderAll()">
+
+  <button class="btn btn-light btn-sm" onclick="resetFilters()">↺ क्लियर</button>
+</div>
+
+<!-- ==================== MAIN SPLIT WORKSPACE ==================== -->
+<div class="workspace">
+
+  <!-- LEFT PANE: ORDERS LIST -->
+  <section class="left-pane">
+    <div class="bulk-bar" id="bulkBar"></div>
+    <div class="orders-scroll" id="ordersList"></div>
   </section>
 
-  <!-- 2. FILTERS & BATCH ACTION TOOLBAR -->
-  <section class="card-surface rounded-2xl p-3.5 space-y-3">
-    <!-- Filter Controls -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 items-end">
-      <div class="col-span-2 sm:col-span-1 lg:col-span-2">
-        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">दिनांक (Date)</label>
-        <div class="flex gap-1.5">
-          <input type="date" id="filterDate" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-          <button type="button" id="allDatesBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 border border-slate-300 text-[11px] font-bold shrink-0 transition">
-            सभी तारीखें
-          </button>
+  <!-- RIGHT PANE: PAPER SIZE CONTROLS + ESTIMATE PREVIEW -->
+  <section class="right-pane">
+    <div class="print-toolbar">
+      <div class="tb-row">
+        <label style="font-weight:800; font-size:12px;">📄 पेपर साइज:</label>
+        <select id="paperSelect" class="flt-ctrl" style="min-width:230px; font-weight:700;" onchange="onPaperChange()"></select>
+
+        <div class="orient-group" title="पेज ओरिएंटेशन">
+          <button class="orient-btn active" id="oriPortraitBtn" onclick="setOrientation('portrait')">▮ Portrait (खड़ा)</button>
+          <button class="orient-btn" id="oriLandscapeBtn" onclick="setOrientation('landscape')">▬ Landscape (आड़ा)</button>
         </div>
-      </div>
 
-      <div>
-        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">फर्म / कंपनी</label>
-        <select id="filterFirm" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-          <option value="">सभी फर्म</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">रूट / स्टेशन</label>
-        <select id="filterRoute" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-          <option value="">सभी रूट</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">सेल्समैन</label>
-        <select id="filterSalesman" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-          <option value="">सभी सेल्समैन</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">प्रिंट स्टेटस</label>
-        <select id="filterStatus" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-          <option value="all">सभी ऑर्डर</option>
-          <option value="pending">⏳ Pending</option>
-          <option value="printed">✅ Printed</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">पार्टी खोजें</label>
-        <input type="text" id="filterSearch" placeholder="🔍 नाम / बिल नं." class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
-      </div>
-    </div>
-
-    <!-- Batch Print & Paper Size Toolbar -->
-    <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-200">
-          <input type="checkbox" id="selectAllChk" class="custom-checkbox">
-          <span class="text-xs font-extrabold text-brand-800">सभी चुनें / हटाएं</span>
-          <span id="selectedCountBadge" class="px-2 py-0.5 rounded-full bg-brand-600 text-white text-[11px] font-extrabold">0</span>
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; cursor:pointer; margin-left:4px;">
+          <input type="checkbox" id="chkShowSalesman" checked onchange="onSlipOptionChange()" style="width:auto;">
+          स्लिप पर सेल्समैन नाम छपे
         </label>
-
-        <button type="button" id="selectPendingBtn"
-          class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition">
-          ⏳ सभी Pending चुनें
-        </button>
       </div>
 
-      <!-- Paper Size Selector Pills -->
-      <div class="flex flex-wrap items-center gap-1.5" id="paperSizePills">
-        <span class="text-[11px] font-bold text-slate-500 mr-0.5">पेपर साइज:</span>
-        <button type="button" data-paper="a4" class="paper-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">A4 Full</button>
-        <button type="button" data-paper="a5" class="paper-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">A5 Half</button>
-        <button type="button" data-paper="t80" class="paper-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">Thermal 80mm</button>
-        <button type="button" data-paper="t58" class="paper-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">Thermal 58mm</button>
+      <!-- Custom Paper Size Box -->
+      <div class="custom-size-bar" id="customSizeBar">
+        <strong>कस्टम साइज (mm):</strong>
+        चौड़ाई <input type="number" id="custW" value="105" min="40" max="420" oninput="onCustomSizeInput()"> mm ×
+        ऊँचाई <input type="number" id="custH" value="244" min="50" max="600" oninput="onCustomSizeInput()"> mm
+        <input type="text" id="custLabel" placeholder="नाम (जैसे: My Slip)" style="width:130px;">
+        <button class="btn btn-blue btn-sm" onclick="saveCustomPreset()">💾 सेव करें</button>
       </div>
 
-      <!-- Prominent Batch Print Button -->
-      <button type="button" id="batchPrintBtn"
-        class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
-        <span>🖨️</span><span>चुने हुए प्रिंट करें (Batch Print)</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- 3. TWO-COLUMN MAIN WORKSPACE -->
-  <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-    <!-- LEFT COLUMN: LIVE INCOMING ORDERS LIST -->
-    <div class="lg:col-span-6 xl:col-span-7 space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">लाइव ऑर्डर लिस्ट (नए सबसे ऊपर)</h2>
-        <span id="filteredCountLabel" class="text-xs font-bold text-brand-700">0 ऑर्डर</span>
-      </div>
-      <div id="ordersListContainer" class="space-y-2.5"></div>
-    </div>
-
-    <!-- RIGHT COLUMN: LIVE ESTIMATE PRINT PREVIEW (STICKY) -->
-    <div class="lg:col-span-6 xl:col-span-5 lg:sticky lg:top-[72px]">
-      <div class="card-surface rounded-2xl overflow-hidden">
-        <!-- Action Bar Above Preview -->
-        <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs font-extrabold flex items-center gap-1.5">
-            <span>📄</span><span>लाइव एस्टीमेट प्रीव्यू</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="singlePrintBtn"
-              class="px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-extrabold transition">
-              🖨️ इस बिल को प्रिंट करें
-            </button>
-            <button type="button" id="toggleStatusPreviewBtn"
-              class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
-              ✅ Printed मार्क करें
-            </button>
-          </div>
-        </div>
-
-        <!-- Visual Paper Preview Stage -->
-        <div class="p-3 sm:p-4 bg-slate-200/80 max-h-[70vh] overflow-y-auto">
-          <div id="previewStage"></div>
+      <div class="tb-row" style="justify-content:space-between;">
+        <div style="font-size:11.5px; color:#475569;" id="paperDimInfo">साइज: 105 × 244 mm (Portrait)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="printCurrentOrder()">🖨️ यह बिल प्रिंट करें</button>
+          <button class="btn btn-blue" onclick="batchPrintSelected()">🖨️ चुने हुए सभी प्रिंट करें (<span id="btnBatchCount">0</span>)</button>
+          <button class="btn btn-amber" onclick="openPickListModal()">📦 Pick List (<span id="btnPickCount">0</span>)</button>
         </div>
       </div>
     </div>
 
+    <div class="preview-stage" id="previewStage">
+      <div style="color:#475569; padding:40px; text-align:center;">बाईं ओर से कोई ऑर्डर चुनें</div>
+    </div>
   </section>
-</main>
 
-<!-- ==================== HIDDEN PRINT AREA ==================== -->
-<div id="printArea"></div>
+</div>
+
+<!-- ==================== PICK LIST & LOADING SUMMARY MODAL ==================== -->
+<div class="modal-bg" id="pickListModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>📦 गोदाम Pick List एवं गाड़ी लोडिंग समरी</h2>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('pickListModal')">✕ बंद करें</button>
+    </div>
+    <div class="modal-body">
+      <div id="plHeaderSummary" style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:9px 12px; margin-bottom:12px; font-size:12.5px;"></div>
+
+      <div class="pl-tabs">
+        <button class="pl-tab active" id="plTabItemsBtn" onclick="switchPickListTab('items')">📦 भाग 1: गोदाम आइटम-वाइज Pick List</button>
+        <button class="pl-tab" id="plTabPartyBtn" onclick="switchPickListTab('parties')">🚚 भाग 2: पार्टी-वाइज गाड़ी लोडिंग शीट</button>
+      </div>
+
+      <div id="plItemsView"></div>
+      <div id="plPartiesView" style="display:none;"></div>
+    </div>
+    <div class="modal-foot">
+      <div style="font-size:11.5px; color:#475569;">
+        टिप: Excel में दोनों शीट (आइटम Pick List + पार्टी ब्रेकअप) अलग-अलग टैब में डाउनलोड होंगी।
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="exportPickListExcel()">📊 Excel (.xlsx) डाउनलोड करें</button>
+        <button class="btn btn-blue" onclick="printPickList('itemsOnly')">🖨️ केवल Pick List (A4/PDF)</button>
+        <button class="btn btn-primary" onclick="printPickList('both')">🖨️ पूरा PDF / A4 Print (दोनों भाग)</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== SETTINGS MODAL ==================== -->
-<div id="settingsModal" class="modal fixed inset-0 z-50 hidden bg-black/55 flex items-center justify-center p-3 overflow-y-auto">
-  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl p-5 sm:p-6 my-auto">
-    <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-      <div>
-        <h3 class="text-base sm:text-lg font-extrabold text-brand-800">⚙️ ऑफिस डैशबोर्ड सेटिंग्स</h3>
-        <p class="text-xs text-slate-500">Google Sheets लाइव सिंक लिंक और ऑटो-रिफ्रेश सेटिंग</p>
-      </div>
-      <button type="button" id="closeSettingsBtn" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+<div class="modal-bg" id="settingsModal">
+  <div class="modal-card sm">
+    <div class="modal-head">
+      <h2>⚙️ ऑफिस डैशबोर्ड सेटिंग्स</h2>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('settingsModal')">✕</button>
     </div>
-
-    <div class="space-y-4">
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL</label>
-        <input type="url" id="settingScriptUrl" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono">
+    <div class="modal-body">
+      <label style="display:block; font-weight:700; font-size:12px; margin-bottom:4px;">Google Apps Script Web App URL</label>
+      <input type="url" id="setSheetUrl" class="flt-ctrl" style="width:100%; margin-bottom:10px;">
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="btn btn-primary" onclick="saveSettingsUrl()">💾 सेव करें</button>
+        <button class="btn btn-light" onclick="resetSettingsUrl()">↺ डिफ़ॉल्ट URL</button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ऑटो-रिफ्रेश अंतराल (Auto-Refresh)</label>
-          <select id="settingInterval" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-            <option value="15">हर 15 सेकंड</option>
-            <option value="20">हर 20 सेकंड (डिफ़ॉल्ट)</option>
-            <option value="30">हर 30 सेकंड</option>
-            <option value="60">हर 60 सेकंड</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <button type="button" id="testSoundBtn" class="w-full py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold">
-            🔔 टेस्ट साउंड बजाएं
-          </button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-2 pt-1">
-        <button type="button" id="saveSettingsBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold">
-          💾 सेव करें
-        </button>
-        <button type="button" id="resetDefaultUrlBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-          🔄 डिफ़ॉल्ट लिंक रीसेट करें
-        </button>
-      </div>
-
-      <div class="rounded-xl bg-brand-50 border border-brand-200 p-3 text-[11px] text-brand-800 space-y-1 leading-relaxed">
-        <div class="font-extrabold">📌 ज़रूरी निर्देश:</div>
-        <div>1. यह डैशबोर्ड पहले से ही आपके लाइव Google Sheet लिंक से जुड़ा है।</div>
-        <div>2. अगर लाइव ऑर्डर लोड न हों, तो अपनी Google Sheet में <b>Extensions → Apps Script</b> खोलकर 2-Way कोड सेव करें और <b>Deploy → Manage deployments → Edit (✏️) → New version → Deploy</b> करें।</div>
-        <div>3. प्रिंट करते समय Chrome प्रिंट विंडो में <b>More settings → Headers and footers</b> बंद (Uncheck) रखें ताकि कागज़ पर URL न छपे।</div>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:10px; font-size:12px; line-height:1.6;">
+        <strong>प्रिंटिंग टिप (Envelope #10 — 105 × 244 mm):</strong><br>
+        • इस डैशबोर्ड में डिफ़ॉल्ट साइज <strong>Envelope #10 Portrait (105 × 244 mm)</strong> सेट है।<br>
+        • प्रिंट विंडो खुलने पर <strong>More settings → Headers and footers</strong> को बंद (Uncheck) करें और <strong>Paper size</strong> में अपने प्रिंटर का <strong>Envelope #10</strong> चुन लें।
       </div>
     </div>
   </div>
 </div>
 
+<div id="printRoot"></div>
+<div class="toast" id="toast"></div>
+
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  'use strict';
+// ==================== CONFIG & PAPER PRESETS ====================
+const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbw9x7USSjr79iOirFMeDQrLW9Dw9b-dheB30ec2GDE8owRtkbah0ItnO4pilDxC7z27/exec";
+const STORE = {
+  URL: 'ga_off_url_v2',
+  PAPER: 'ga_off_paper_v2',
+  ORIENT: 'ga_off_orient_v2',
+  SHOW_SALESMAN: 'ga_off_show_salesman_v2',
+  CUSTOM_PRESETS: 'ga_off_custom_papers_v2'
+};
 
-  const $ = id => document.getElementById(id);
+const BUILTIN_PAPERS = [
+  { group: 'एनवेलप एवं स्लिप (Envelope / Slip)', id: 'env10', name: 'Envelope #10 (105 × 244 mm)', w: 105, h: 244, thermal: false },
+  { group: 'एनवेलप एवं स्लिप (Envelope / Slip)', id: 'envdl', name: 'Envelope DL (110 × 220 mm)', w: 110, h: 220, thermal: false },
+  { group: 'एनवेलप एवं स्लिप (Envelope / Slip)', id: 'envc5', name: 'Envelope C5 (162 × 229 mm)', w: 162, h: 229, thermal: false },
+  { group: 'एनवेलप एवं स्लिप (Envelope / Slip)', id: 'envmonarch', name: 'Envelope Monarch (98 × 191 mm)', w: 98, h: 191, thermal: false },
 
-  // Pre-configured Live Google Apps Script Web App URL
-  const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw9x7USSjr79iOirFMeDQrLW9Dw9b-dheB30ec2GDE8owRtkbah0ItnO4pilDxC7z27/exec';
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'a4', name: 'A4 Full (210 × 297 mm)', w: 210, h: 297, thermal: false },
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'a5', name: 'A5 Half (148 × 210 mm)', w: 148, h: 210, thermal: false },
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'a6', name: 'A6 Slip (105 × 148 mm)', w: 105, h: 148, thermal: false },
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'halfa4', name: 'Half-A4 Wide (210 × 148 mm)', w: 210, h: 148, thermal: false },
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'letter', name: 'Letter (216 × 279 mm)', w: 216, h: 279, thermal: false },
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'legal', name: 'Legal (216 × 356 mm)', w: 216, h: 356, thermal: false },
+  { group: 'स्टैंडर्ड पेपर साइज (Standard Sheet)', id: 'b5', name: 'B5 (176 × 250 mm)', w: 176, h: 250, thermal: false },
 
-  const STORAGE_KEYS = {
-    SCRIPT_URL: 'ga_office_script_url',
-    INTERVAL: 'ga_office_interval',
-    PAPER: 'ga_office_paper',
-    SOUND: 'ga_office_sound'
-  };
+  { group: 'थर्मल रोल प्रिंटर (Thermal Roll)', id: 't80', name: 'Thermal 80mm Roll', w: 80, h: 200, thermal: true },
+  { group: 'थर्मल रोल प्रिंटर (Thermal Roll)', id: 't58', name: 'Thermal 58mm Roll', w: 58, h: 180, thermal: true },
+  { group: 'थर्मल रोल प्रिंटर (Thermal Roll)', id: 't100', name: 'Thermal 4-inch / 100mm Roll', w: 100, h: 220, thermal: true }
+];
 
-  function getTodayKey() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
+let app = {
+  allOrders: [],
+  viewMode: 'active', // 'active' | 'bin'
+  selectedIds: new Set(),
+  activeOrderId: null,
+  knownActiveIds: new Set(),
+  firstLoadDone: false,
+  autoSync: true,
+  soundOn: true,
+  syncTimer: null,
+  paperId: localStorage.getItem(STORE.PAPER) || 'env10',
+  orientation: localStorage.getItem(STORE.ORIENT) || 'portrait',
+  showSalesmanOnSlip: localStorage.getItem(STORE.SHOW_SALESMAN) !== '0',
+  customW: 105,
+  customH: 244,
+  customPresets: [],
+  lastPickData: null
+};
 
-  function formatDateDDMMYYYY(dateKey) {
-    if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey || '';
-    const [y, m, d] = dateKey.split('-');
+// ==================== UTILITIES ====================
+function getSheetUrl() {
+  return (localStorage.getItem(STORE.URL) || DEFAULT_SHEET_URL).trim() || DEFAULT_SHEET_URL;
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function offsetDateKey(daysBack) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysBack);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function fmtDateDisplay(iso) {
+  const s = String(iso || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const [y, m, d] = s.split('-');
     return `${d}/${m}/${y}`;
   }
+  return s || '-';
+}
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+function fmtMoney(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
-  const num2 = n => Number((Number(n) || 0).toFixed(2));
-  const formatINR = n => (Number(n) || 0).toLocaleString('en-IN', {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  });
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
-  // Application State
-  const state = {
-    scriptUrl: localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || DEFAULT_SCRIPT_URL,
-    autoRefreshOn: true,
-    refreshSeconds: Number(localStorage.getItem(STORAGE_KEYS.INTERVAL)) || 20,
-    soundOn: localStorage.getItem(STORAGE_KEYS.SOUND) !== 'false',
-    paperSize: localStorage.getItem(STORAGE_KEYS.PAPER) || 'a5',
-    fetchAllDates: false,
-    orders: [],
-    knownOrderIds: new Set(),
-    hasFetchedOnce: false,
-    selectedIds: new Set(),
-    previewOrderId: null,
-    timerId: null,
-    demoCounter: 1
-  };
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
 
-  // Toast Helper
-  let toastTimer = null;
-  function showToast(msg, icon = '🔔') {
-    $('toastIcon').textContent = icon;
-    $('toastMsg').textContent = msg;
-    $('toast').classList.remove('hidden');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3600);
-  }
+function playNewOrderBeep() {
+  if (!app.soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.36);
+  } catch(e) {}
+}
 
-  // Web Audio API Pleasant Two-Tone Chime
-  function playNotificationChime() {
-    if (!state.soundOn) return;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const now = ctx.currentTime;
-      [880, 1174.66].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.14);
-        gain.gain.setValueAtTime(0.001, now + i * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.36);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.14);
-        osc.stop(now + i * 0.14 + 0.38);
-      });
-    } catch { /* browser autoplay policy */ }
-  }
+// ==================== CLOUD FETCH & ACTIONS ====================
+async function fetchOrdersFromCloud(manual = false) {
+  const url = getSheetUrl();
+  if (!url) return;
+  document.getElementById('liveStatusTxt').textContent = 'सिंक हो रहा है...';
+  try {
+    const fetchUrl = url + (url.includes('?') ? '&' : '?') + 'includeDeleted=1&_t=' + Date.now();
+    const res = await fetch(fetchUrl);
+    const json = await res.json();
+    if (json && json.status === 'ok' && Array.isArray(json.orders)) {
+      const normalized = json.orders.map(o => ({
+        id: String(o.id || ''),
+        billNo: String(o.billNo || ''),
+        dateKey: String(o.dateKey || o.date || '').slice(0, 10),
+        savedAt: String(o.savedAt || ''),
+        company: String(o.company || ''),
+        staffName: String(o.staffName || '').trim(),
+        staffMobile: String(o.staffMobile || ''),
+        partyName: String(o.partyName || (o.party && o.party.name) || ''),
+        partyMobile: String(o.partyMobile || (o.party && o.party.mobile) || ''),
+        location: String(o.location || (o.party && o.party.location) || ''),
+        paymentMode: String(o.paymentMode || ''),
+        remark: String(o.remark || ''),
+        rows: Array.isArray(o.rows) ? o.rows : (Array.isArray(o.items) ? o.items : []),
+        totalQty: Number(o.totalQty || 0),
+        total: Number(o.total || 0),
+        printStatus: String(o.printStatus || 'Pending'),
+        printed: String(o.printStatus || '').toLowerCase() === 'printed',
+        printedAt: String(o.printedAt || ''),
+        deleted: !!o.deleted || String(o.recordStatus || '').toLowerCase() === 'deleted',
+        deletedAt: String(o.deletedAt || '')
+      }));
 
-  function setStatusPill(mode, text) {
-    const pill = $('liveStatusPill');
-    if (mode === 'ok') {
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-[11px] font-bold shrink-0';
-      pill.textContent = text || '🟢 Live Sync Active';
-    } else if (mode === 'syncing') {
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-100 text-[11px] font-bold shrink-0';
-      pill.textContent = text || '🟡 Syncing...';
-    } else {
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-300/50 text-rose-100 text-[11px] font-bold shrink-0';
-      pill.textContent = text || '🔴 Sync Error';
-    }
-  }
-
-  function showErrorBanner(html) {
-    $('errorBannerText').innerHTML = html;
-    $('errorBanner').classList.remove('hidden');
-  }
-
-  function hideErrorBanner() {
-    $('errorBanner').classList.add('hidden');
-  }
-
-  /* ============================================================================
-     ORDER METRICS & NORMALIZATION
-  ============================================================================ */
-  function computeOrderMetrics(order) {
-    const rawRows = Array.isArray(order.rows) ? order.rows : [];
-    const rows = rawRows.map(r => {
-      const qty = Math.max(0, Number(r.qty) || 0);
-      const free = Math.max(0, Number(r.free) || 0);
-      const netRate = Math.max(0, Number(r.netRate ?? r.rate ?? 0) || 0);
-      const amount = Number(r.amount) > 0 ? num2(r.amount) : num2(qty * netRate);
-      return {
-        item: r.item || 'Item',
-        pack: r.pack || '',
-        qty,
-        free,
-        netRate: num2(netRate),
-        amount
-      };
-    });
-    const total = rows.length ? num2(rows.reduce((s, r) => s + r.amount, 0)) : num2(order.total || 0);
-    const totalQty = rows.reduce((s, r) => s + r.qty, 0);
-    const totalFree = rows.reduce((s, r) => s + r.free, 0);
-    return { rows, total, totalQty, totalFree };
-  }
-
-  function normalizeIncomingOrder(raw, idx) {
-    const partyObj = raw.party && typeof raw.party === 'object' ? raw.party : {
-      name: raw.partyName || 'Unknown Party',
-      location: raw.route || raw.location || '',
-      mobile: raw.partyMobile || raw.mobile || ''
-    };
-    return {
-      orderId: String(raw.orderId || raw.id || ('ORD_' + idx + '_' + Date.now())),
-      estNo: String(raw.estNo || String(idx + 1).padStart(3, '0')),
-      dateKey: String(raw.dateKey || getTodayKey()),
-      timeDisplay: String(raw.timeDisplay || ''),
-      firmName: String(raw.firmName || raw.company || 'GAUTAM AGENCIES'),
-      staffName: String(raw.staffName || ''),
-      paymentMode: String(raw.paymentMode || 'Credit'),
-      remark: String(raw.remark || ''),
-      printed: raw.printed === true || String(raw.printed).toUpperCase() === 'YES',
-      party: {
-        name: String(partyObj.name || 'Unknown Party'),
-        location: String(partyObj.location || ''),
-        mobile: String(partyObj.mobile || '')
-      },
-      rows: Array.isArray(raw.rows) ? raw.rows : [],
-      total: Number(raw.total || 0),
-      isDemo: !!raw.isDemo
-    };
-  }
-
-  /* ============================================================================
-     LIVE GOOGLE SHEETS FETCH (doGet) & MARK PRINTED (doPost)
-  ============================================================================ */
-  async function fetchLiveOrders(isManual = false) {
-    const url = (state.scriptUrl || DEFAULT_SCRIPT_URL).trim();
-    if (!url) return;
-
-    setStatusPill('syncing', '🟡 Syncing...');
-    const daysParam = state.fetchAllDates ? 'all' : '15';
-    const fetchUrl = `${url}${url.includes('?') ? '&' : '?'}days=${daysParam}&t=${Date.now()}`;
-
-    try {
-      const res = await fetch(fetchUrl);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-
-      if (!data || !Array.isArray(data.orders)) {
-        // User likely still has old doGet returning { status: 'ok', message: 'Order Diary Sync Active' }
-        setStatusPill('error', '⚠️ 2-Way Script अपडेट करें');
-        showErrorBanner(
-          '<b>Google Sheet जुड़ी है, लेकिन अभी 2-Way (doGet) कोड अपडेट नहीं हुआ है:</b> ' +
-          'अपनी Google Sheet में <b>Extensions → Apps Script</b> खोलें, 2-Way कोड पेस्ट करके सेव करें, फिर ' +
-          '<b>Deploy → Manage deployments → Edit (✏️) → New version → Deploy</b> दबाएं।'
-        );
-        return;
-      }
-
-      hideErrorBanner();
-      const incoming = data.orders.map((o, i) => normalizeIncomingOrder(o, i));
-
-      // Keep any local demo orders if user added them
-      const demoOrders = state.orders.filter(o => o.isDemo);
-      const merged = [...demoOrders, ...incoming];
-
-      // Detect newly arrived orders (after initial load)
-      if (state.hasFetchedOnce) {
-        const newlyArrived = incoming.filter(o => !state.knownOrderIds.has(o.orderId));
-        if (newlyArrived.length > 0) {
-          const newest = newlyArrived[0];
-          const m = computeOrderMetrics(newest);
-          playNotificationChime();
-          showToast(`नया ऑर्डर आया: ${newest.party.name} - ₹${formatINR(m.total)}`, '🔔');
+      // Detect new incoming active orders for beep alert
+      const currentActiveIds = new Set(normalized.filter(o => !o.deleted).map(o => o.id));
+      if (app.firstLoadDone) {
+        let newCount = 0;
+        currentActiveIds.forEach(id => { if (!app.knownActiveIds.has(id)) newCount++; });
+        if (newCount > 0) {
+          playNewOrderBeep();
+          showToast(`🔔 ${newCount} नया ऑर्डर अभी आया है!`);
         }
       }
+      app.knownActiveIds = currentActiveIds;
+      app.firstLoadDone = true;
+      app.allOrders = normalized;
 
-      incoming.forEach(o => state.knownOrderIds.add(o.orderId));
-      state.hasFetchedOnce = true;
-      state.orders = merged;
-
-      if (!state.previewOrderId && state.orders.length) {
-        state.previewOrderId = state.orders[0].orderId;
-      }
-
-      setStatusPill('ok', '🟢 Live Sync Active');
-      $('lastSyncedText').textContent = 'आखिरी सिंक: ' + new Date().toLocaleTimeString('hi-IN');
+      populateDynamicFilters();
       renderAll();
 
-      if (isManual) showToast('Google Sheet से लाइव डेटा रिफ्रेश हो गया!', '✅');
-    } catch (err) {
-      setStatusPill('error', '🔴 Sync Error');
-      if (isManual) {
-        showErrorBanner(
-          '<b>Google Sheet से जुड़ने में समस्या हुई:</b> इंटरनेट चेक करें या सुनिश्चित करें कि Apps Script में <b>Who has access: Anyone</b> और <b>New version</b> Deploy किया गया है।'
-        );
-      }
+      const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('lastSyncTime').textContent = 'आखिरी सिंक: ' + t;
+      document.getElementById('liveStatusTxt').textContent = 'Live Sync';
+      if (manual) showToast(`✅ ${normalized.filter(o => !o.deleted).length} लाइव ऑर्डर अपडेट हुए`);
     }
+  } catch (err) {
+    document.getElementById('liveStatusTxt').textContent = 'ऑफ़लाइन / त्रुटि';
+    if (manual) showToast('❌ Google Sheet से कनेक्ट नहीं हो सका');
   }
+}
 
-  async function updatePrintedStatus(orderIds, printedVal = true) {
-    if (!orderIds.length) return;
-    const idSet = new Set(orderIds);
-    state.orders.forEach(o => {
-      if (idSet.has(o.orderId)) o.printed = printedVal;
+async function postActionToCloud(payload) {
+  const url = getSheetUrl();
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(payload)
     });
-    renderAll();
+    return await res.json();
+  } catch (err) {
+    showToast('❌ सर्वर अपडेट में त्रुटि आई');
+    return null;
+  }
+}
 
-    // Sync Printed status to Google Sheet in background (skip demo orders)
-    const realIds = state.orders.filter(o => idSet.has(o.orderId) && !o.isDemo).map(o => o.orderId);
-    const url = (state.scriptUrl || DEFAULT_SCRIPT_URL).trim();
-    if (url && realIds.length) {
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'markPrinted', orderIds: realIds, printed: printedVal })
-        });
-      } catch { /* silent background sync */ }
+// ==================== FILTERS & SUMMARY DASHBOARD ====================
+function populateDynamicFilters() {
+  const salesmen = new Set(), companies = new Set(), routes = new Set();
+  app.allOrders.forEach(o => {
+    if (o.staffName) salesmen.add(o.staffName);
+    if (o.company) companies.add(o.company);
+    if (o.location) routes.add(o.location);
+  });
+  fillSelectPreserve('fltSalesman', '👤 सभी सेल्समैन', Array.from(salesmen).sort());
+  fillSelectPreserve('fltCompany', '🏢 सभी फर्में', Array.from(companies).sort());
+  fillSelectPreserve('fltRoute', '📍 सभी रूट/लोकेशन', Array.from(routes).sort());
+}
+
+function fillSelectPreserve(elId, defaultLabel, items) {
+  const sel = document.getElementById(elId);
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+    items.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+  if (items.includes(prev)) sel.value = prev;
+}
+
+function onDatePresetChange() {
+  const v = document.getElementById('fltDatePreset').value;
+  document.getElementById('fltCustomDate').style.display = (v === 'custom') ? 'inline-block' : 'none';
+  renderAll();
+}
+
+function resetFilters() {
+  document.getElementById('fltDatePreset').value = 'all';
+  document.getElementById('fltCustomDate').style.display = 'none';
+  document.getElementById('fltCustomDate').value = '';
+  document.getElementById('fltSalesman').value = '';
+  document.getElementById('fltCompany').value = '';
+  document.getElementById('fltRoute').value = '';
+  document.getElementById('fltStatus').value = '';
+  document.getElementById('fltSearch').value = '';
+  renderAll();
+}
+
+function setViewMode(mode) {
+  app.viewMode = mode;
+  app.selectedIds.clear();
+  document.getElementById('modeActiveBtn').classList.toggle('active', mode === 'active');
+  document.getElementById('modeBinBtn').classList.toggle('active', mode === 'bin');
+  renderAll();
+}
+
+function getFilteredOrders() {
+  const isBin = app.viewMode === 'bin';
+  const preset = document.getElementById('fltDatePreset').value;
+  const customDate = document.getElementById('fltCustomDate').value;
+  const staff = document.getElementById('fltSalesman').value;
+  const comp = document.getElementById('fltCompany').value;
+  const route = document.getElementById('fltRoute').value;
+  const status = document.getElementById('fltStatus').value;
+  const q = (document.getElementById('fltSearch').value || '').trim().toLowerCase();
+
+  const td = todayKey();
+  const yd = offsetDateKey(1);
+  const d7 = offsetDateKey(7);
+
+  return app.allOrders.filter(o => {
+    if (isBin ? !o.deleted : o.deleted) return false;
+    if (preset === 'today' && o.dateKey !== td) return false;
+    if (preset === 'yesterday' && o.dateKey !== yd) return false;
+    if (preset === '7days' && o.dateKey && o.dateKey < d7) return false;
+    if (preset === 'custom' && customDate && o.dateKey !== customDate) return false;
+    if (staff && o.staffName !== staff) return false;
+    if (comp && o.company !== comp) return false;
+    if (route && o.location !== route) return false;
+    if (!isBin && status && o.printStatus !== status) return false;
+    if (q) {
+      const itemsTxt = (o.rows || []).map(r => r.item || '').join(' ').toLowerCase();
+      const hay = `${o.partyName} ${o.billNo} ${o.staffName} ${o.location} ${o.company} ${itemsTxt}`.toLowerCase();
+      if (!hay.includes(q)) return false;
     }
+    return true;
+  });
+}
+
+function renderAll() {
+  const activeCount = app.allOrders.filter(o => !o.deleted).length;
+  const binCount = app.allOrders.filter(o => o.deleted).length;
+  document.getElementById('cntActive').textContent = activeCount;
+  document.getElementById('cntBin').textContent = binCount;
+
+  const list = getFilteredOrders();
+  // Clean up selectedIds not in current filtered view
+  const visibleSet = new Set(list.map(o => o.id));
+  Array.from(app.selectedIds).forEach(id => { if (!visibleSet.has(id)) app.selectedIds.delete(id); });
+
+  renderSummaryStrip(list);
+  renderBulkBar(list);
+  renderOrderCards(list);
+
+  // Maintain or auto-pick active order for preview
+  if (!app.activeOrderId || !visibleSet.has(app.activeOrderId)) {
+    app.activeOrderId = list.length ? list[0].id : null;
+  }
+  renderPreview();
+}
+
+function renderSummaryStrip(list) {
+  let totalItems = 0, totalQty = 0, totalFree = 0, totalAmt = 0, printedCnt = 0, pendingCnt = 0;
+  list.forEach(o => {
+    const rows = o.rows || [];
+    totalItems += rows.length;
+    rows.forEach(r => {
+      totalQty += Number(r.qty || 0);
+      totalFree += Number(r.free || 0);
+    });
+    totalAmt += Number(o.total || 0);
+    if (o.printed) printedCnt++; else pendingCnt++;
+  });
+
+  document.getElementById('sumBills').textContent = list.length;
+  document.getElementById('sumPrintSplit').textContent = app.viewMode === 'bin'
+    ? '(Recycle Bin)' : `(${pendingCnt} Pending · ${printedCnt} Printed)`;
+  document.getElementById('sumItems').textContent = totalItems;
+  document.getElementById('sumQty').textContent = totalQty + (totalFree > 0 ? ` (+${totalFree} Free)` : '');
+  document.getElementById('sumAmount').textContent = fmtMoney(totalAmt);
+
+  // Selected summary chip
+  const selOrders = list.filter(o => app.selectedIds.has(o.id));
+  const selChip = document.getElementById('sumSelectedChip');
+  if (selOrders.length > 0) {
+    const selAmt = selOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+    selChip.style.display = 'inline-flex';
+    document.getElementById('sumSelectedVal').textContent = `${selOrders.length} बिल · ${fmtMoney(selAmt)}`;
+  } else {
+    selChip.style.display = 'none';
   }
 
-  /* ============================================================================
-     ESTIMATE SLIP HTML BUILDER (A4 / A5 / THERMAL 80MM / THERMAL 58MM)
-  ============================================================================ */
-  function buildEstimateSlipHtml(order, paperSize) {
-    const m = computeOrderMetrics(order);
-    const dateStr = formatDateDDMMYYYY(order.dateKey);
-    const isThermal = paperSize === 't80' || paperSize === 't58';
+  document.getElementById('btnBatchCount').textContent = selOrders.length;
+  document.getElementById('btnPickCount').textContent = selOrders.length || list.length;
+}
 
-    if (isThermal) {
-      const rowsHtml = m.rows.map((r, idx) => {
-        const qtyStr = r.free > 0 ? `${r.qty}+${r.free}F` : `${r.qty}`;
-        const packStr = r.pack ? ` (${r.pack})` : '';
-        return `
-          <tr>
-            <td style="width:12px;">${idx + 1}.</td>
-            <td><b>${esc(r.item)}</b>${esc(packStr)}</td>
-            <td style="text-align:center;white-space:nowrap;">${qtyStr}</td>
-            <td style="text-align:right;white-space:nowrap;">${r.netRate.toFixed(2)}</td>
-            <td style="text-align:right;font-weight:700;white-space:nowrap;">${r.amount.toFixed(2)}</td>
-          </tr>
-        `;
-      }).join('');
+function renderBulkBar(list) {
+  const bar = document.getElementById('bulkBar');
+  const allChecked = list.length > 0 && list.every(o => app.selectedIds.has(o.id));
+  const selCount = app.selectedIds.size;
 
-      return `
-        <div class="estimate-paper paper-${paperSize}">
-          <div style="text-align:center;font-size:${paperSize === 't58' ? '9px' : '10px'};font-weight:700;">॥ श्री गणेशाय नमः ॥</div>
-          <div style="text-align:center;font-size:${paperSize === 't58' ? '14px' : '16px'};font-weight:900;letter-spacing:1.5px;margin-top:1px;">ESTIMATE</div>
-          <div class="thermal-divider"></div>
-          <div style="display:flex;justify-content:space-between;font-weight:700;">
-            <span>बिल नं.: ${esc(order.estNo)}</span>
-            <span>दिनांक: ${esc(dateStr)}</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:${paperSize === 't58' ? '8.5px' : '9.5px'};">
-            <span><b>फर्म:</b> ${esc(order.firmName)}</span>
-            ${order.timeDisplay ? `<span>${esc(order.timeDisplay)}</span>` : ''}
-          </div>
-          ${order.staffName ? `<div style="font-size:${paperSize === 't58' ? '8.5px' : '9.5px'};"><b>सेल्समैन:</b> ${esc(order.staffName)}</div>` : ''}
-          <div class="thermal-divider"></div>
-          <div><b>पार्टी:</b> ${esc(order.party.name)}</div>
-          <div><b>रूट:</b> ${esc(order.party.location || '-')}${order.party.mobile ? ` | <b>मो.:</b> ${esc(order.party.mobile)}` : ''}</div>
-          <table class="thermal-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>आइटम</th>
-                <th style="text-align:center;">Qty</th>
-                <th style="text-align:right;">रेट</th>
-                <th style="text-align:right;">अमाउंट</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          <div class="thermal-divider"></div>
-          <div style="display:flex;justify-content:space-between;font-weight:700;">
-            <span>कुल Qty: ${m.totalQty}${m.totalFree > 0 ? `+${m.totalFree}F` : ''}</span>
-            <span>पेमेंट: ${esc(order.paymentMode || 'Credit')}</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:${paperSize === 't58' ? '12px' : '14px'};font-weight:900;margin-top:4px;padding:3px 0;border-top:1px solid #000;border-bottom:1px solid #000;">
-            <span>कुल अमाउंट:</span>
-            <span>₹${formatINR(m.total)}</span>
-          </div>
-          ${order.remark ? `<div style="margin-top:4px;"><b>नोट:</b> ${esc(order.remark)}</div>` : ''}
-        </div>
-      `;
-    }
+  if (app.viewMode === 'active') {
+    bar.innerHTML = `
+      <label style="display:inline-flex; align-items:center; gap:5px; font-weight:700; cursor:pointer; font-size:12px;">
+        <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleSelectAll(this.checked)" style="width:15px; height:15px;">
+        सभी चुनें (${list.length})
+      </label>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn btn-amber btn-sm" onclick="openPickListModal()" title="चुने हुए ऑर्डर की Pick List बनाएं">📦 Pick List (${selCount || list.length})</button>
+        <button class="btn btn-blue btn-sm" onclick="batchPrintSelected()" ${selCount ? '' : 'disabled style="opacity:0.5;"'}>🖨️ Print (${selCount})</button>
+        <button class="btn btn-red-soft btn-sm" onclick="softDeleteSelected()" ${selCount ? '' : 'disabled style="opacity:0.5;"'}>🗑️ डिलीट (${selCount})</button>
+      </div>
+    `;
+  } else {
+    bar.innerHTML = `
+      <label style="display:inline-flex; align-items:center; gap:5px; font-weight:700; cursor:pointer; font-size:12px;">
+        <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleSelectAll(this.checked)" style="width:15px; height:15px;">
+        सभी चुनें (${list.length})
+      </label>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn btn-green btn-sm" onclick="restoreSelected()" ${selCount ? '' : 'disabled style="opacity:0.5;"'}>♻️ Restore (${selCount})</button>
+        <button class="btn btn-red btn-sm" onclick="permanentDeleteSelected()" ${selCount ? '' : 'disabled style="opacity:0.5;"'}>❌ Permanent (${selCount})</button>
+        <button class="btn btn-red-soft btn-sm" onclick="emptyRecycleBin()" ${list.length ? '' : 'disabled style="opacity:0.5;"'}>🔥 खाली करें</button>
+      </div>
+    `;
+  }
+}
 
-    // A4 Full / A5 Half Layout
-    const rowsHtml = m.rows.map((r, idx) => {
-      const qtyStr = r.free > 0 ? `${r.qty} + ${r.free} Free` : `${r.qty}`;
-      const itemLabel = r.pack ? `${esc(r.item)} <span style="color:#475569;font-weight:500;">(${esc(r.pack)})</span>` : esc(r.item);
-      return `
-        <tr>
-          <td style="text-align:center;width:32px;">${idx + 1}</td>
-          <td style="font-weight:600;">${itemLabel}</td>
-          <td style="text-align:center;white-space:nowrap;">${qtyStr}</td>
-          <td style="text-align:right;white-space:nowrap;">₹${r.netRate.toFixed(2)}</td>
-          <td style="text-align:right;font-weight:700;white-space:nowrap;">₹${formatINR(r.amount)}</td>
-        </tr>
-      `;
-    }).join('');
+function renderOrderCards(list) {
+  const box = document.getElementById('ordersList');
+  if (!list.length) {
+    box.innerHTML = `<div style="text-align:center; padding:34px 12px; color:#64748b;">
+      ${app.viewMode === 'bin' ? '🗑️ Recycle Bin खाली है।' : 'कोई ऑर्डर नहीं मिला। फ़िल्टर बदलें या रिफ्रेश करें।'}
+    </div>`;
+    return;
+  }
 
+  box.innerHTML = list.map(o => {
+    const isSel = app.selectedIds.has(o.id);
+    const isAct = app.activeOrderId === o.id;
+    const itemCnt = (o.rows || []).length;
     return `
-      <div class="estimate-paper paper-${paperSize}">
-        <div style="text-align:center;font-size:11px;font-weight:700;color:#334155;">॥ श्री गणेशाय नमः ॥</div>
-        <div style="text-align:center;font-size:${paperSize === 'a4' ? '22px' : '18px'};font-weight:900;letter-spacing:2px;color:#0f172a;margin-top:2px;">ESTIMATE</div>
-
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:10px;padding:6px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-weight:700;">
-          <div>बिल नं. / Est. No.: <span style="color:#0e5133;font-size:13px;">${esc(order.estNo)}</span></div>
-          <div>दिनांक: ${esc(dateStr)}${order.timeDisplay ? ' · ' + esc(order.timeDisplay) : ''}</div>
-          <div>फर्म: ${esc(order.firmName)}</div>
-          ${order.staffName ? `<div>सेल्समैन: ${esc(order.staffName)}</div>` : ''}
+      <div class="ord-card ${isAct ? 'active' : ''} ${o.deleted ? 'bin-card' : ''}" onclick="selectActiveOrder('${escHtml(o.id)}')">
+        <input type="checkbox" class="ord-chk" ${isSel ? 'checked' : ''}
+               onclick="event.stopPropagation(); toggleSelectOne('${escHtml(o.id)}', this.checked)">
+        <div class="ord-body">
+          <div class="ord-top">
+            <div class="ord-party">${escHtml(o.partyName || 'Party')}</div>
+            <div class="ord-amt">${fmtMoney(o.total)}</div>
+          </div>
+          <div class="ord-meta">
+            ${o.location ? '📍 ' + escHtml(o.location) + ' · ' : ''}${fmtDateDisplay(o.dateKey)} · ${itemCnt} आइटम (${o.totalQty} Qty)
+            ${o.company ? ' · ' + escHtml(o.company) : ''}
+          </div>
+          <div class="ord-badges">
+            <span class="badge b-bill">#${escHtml(o.billNo || '---')}</span>
+            <span class="badge b-staff">👤 ${escHtml(o.staffName || 'स्टाफ नाम नहीं')}</span>
+            ${o.deleted
+              ? `<span class="badge b-deleted">🗑️ Deleted ${o.deletedAt ? '(' + escHtml(o.deletedAt) + ')' : ''}</span>`
+              : (o.printed ? '<span class="badge b-printed">✅ Printed</span>' : '<span class="badge b-pending">⏳ Pending</span>')
+            }
+          </div>
+          <div class="ord-quick" onclick="event.stopPropagation()">
+            ${!o.deleted ? `
+              <button class="btn btn-light btn-sm" onclick="selectActiveOrder('${escHtml(o.id)}'); printCurrentOrder();">🖨️ प्रिंट</button>
+              <button class="btn btn-red-soft btn-sm" onclick="softDeleteIds(['${escHtml(o.id)}'])">🗑️ डिलीट</button>
+            ` : `
+              <button class="btn btn-green btn-sm" onclick="restoreIds(['${escHtml(o.id)}'])">♻️ Restore</button>
+              <button class="btn btn-red btn-sm" onclick="permanentDeleteIds(['${escHtml(o.id)}'])">❌ Permanent Delete</button>
+            `}
+          </div>
         </div>
+      </div>
+    `;
+  }).join('');
+}
 
-        <div style="margin-top:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;line-height:1.55;">
-          <div><b>पार्टी:</b> <span style="font-weight:800;font-size:13px;">${esc(order.party.name)}</span></div>
-          <div><b>रूट / स्टेशन:</b> ${esc(order.party.location || '-')}${order.party.mobile ? ` &nbsp;|&nbsp; <b>मोबाइल:</b> ${esc(order.party.mobile)}` : ''}</div>
+function selectActiveOrder(id) {
+  app.activeOrderId = id;
+  renderAll();
+}
+
+function toggleSelectOne(id, checked) {
+  if (checked) app.selectedIds.add(id); else app.selectedIds.delete(id);
+  const list = getFilteredOrders();
+  renderSummaryStrip(list);
+  renderBulkBar(list);
+}
+
+function toggleSelectAll(checked) {
+  const list = getFilteredOrders();
+  if (checked) list.forEach(o => app.selectedIds.add(o.id));
+  else app.selectedIds.clear();
+  renderAll();
+}
+
+// ==================== RECYCLE BIN ACTIONS ====================
+function softDeleteSelected() {
+  const ids = Array.from(app.selectedIds);
+  if (!ids.length) return;
+  softDeleteIds(ids);
+}
+
+async function softDeleteIds(ids) {
+  if (!confirm(`क्या ${ids.length} ऑर्डर को Recycle Bin में भेजना है? (आप बाद में इन्हें वापस ला सकते हैं)`)) return;
+  showToast('🗑️ Recycle Bin में भेजा जा रहा है...');
+  const res = await postActionToCloud({ action: 'softDelete', ids });
+  if (res && res.status === 'ok') {
+    const set = new Set(ids);
+    app.allOrders.forEach(o => { if (set.has(o.id)) o.deleted = true; });
+    ids.forEach(id => app.selectedIds.delete(id));
+    showToast(`✅ ${ids.length} ऑर्डर Recycle Bin में चले गए`);
+    renderAll();
+  }
+}
+
+function restoreSelected() {
+  const ids = Array.from(app.selectedIds);
+  if (!ids.length) return;
+  restoreIds(ids);
+}
+
+async function restoreIds(ids) {
+  showToast('♻️ ऑर्डर वापस लाए जा रहे हैं...');
+  const res = await postActionToCloud({ action: 'restore', ids });
+  if (res && res.status === 'ok') {
+    const set = new Set(ids);
+    app.allOrders.forEach(o => { if (set.has(o.id)) { o.deleted = false; o.deletedAt = ''; } });
+    ids.forEach(id => app.selectedIds.delete(id));
+    showToast(`✅ ${ids.length} ऑर्डर वापस लाइव लिस्ट में आ गए`);
+    renderAll();
+  }
+}
+
+function permanentDeleteSelected() {
+  const ids = Array.from(app.selectedIds);
+  if (!ids.length) return;
+  permanentDeleteIds(ids);
+}
+
+async function permanentDeleteIds(ids) {
+  if (!confirm(`⚠️ सावधान! क्या ${ids.length} ऑर्डर को Google Sheet से हमेशा के लिए (Permanent) मिटाना है? यह वापस नहीं आएगा।`)) return;
+  showToast('❌ हमेशा के लिए डिलीट हो रहा है...');
+  const res = await postActionToCloud({ action: 'permanentDelete', ids });
+  if (res && res.status === 'ok') {
+    const set = new Set(ids);
+    app.allOrders = app.allOrders.filter(o => !set.has(o.id));
+    ids.forEach(id => app.selectedIds.delete(id));
+    showToast(`✅ ${ids.length} ऑर्डर हमेशा के लिए हट गए`);
+    renderAll();
+  }
+}
+
+async function emptyRecycleBin() {
+  const binCnt = app.allOrders.filter(o => o.deleted).length;
+  if (!binCnt) return;
+  if (!confirm(`⚠️ क्या Recycle Bin के सभी ${binCnt} ऑर्डर हमेशा के लिए डिलीट करने हैं?`)) return;
+  if (!confirm(`अंतिम पुष्टि: ये ${binCnt} ऑर्डर Google Sheet से पूरी तरह मिट जाएंगे। आगे बढ़ें?`)) return;
+  showToast('🔥 Recycle Bin खाली हो रहा है...');
+  const res = await postActionToCloud({ action: 'emptyBin' });
+  if (res && res.status === 'ok') {
+    app.allOrders = app.allOrders.filter(o => !o.deleted);
+    app.selectedIds.clear();
+    showToast('✅ Recycle Bin पूरी तरह खाली हो गया');
+    renderAll();
+  }
+}
+
+// ==================== PAPER SIZE & ESTIMATE SLIP ====================
+function loadCustomPresets() {
+  try { app.customPresets = JSON.parse(localStorage.getItem(STORE.CUSTOM_PRESETS) || '[]'); } catch(e) { app.customPresets = []; }
+}
+
+function populatePaperDropdown() {
+  loadCustomPresets();
+  const sel = document.getElementById('paperSelect');
+  const groups = {};
+  BUILTIN_PAPERS.forEach(p => {
+    if (!groups[p.group]) groups[p.group] = [];
+    groups[p.group].push(p);
+  });
+
+  let html = '';
+  Object.keys(groups).forEach(g => {
+    html += `<optgroup label="${escHtml(g)}">`;
+    groups[g].forEach(p => {
+      html += `<option value="${p.id}">${escHtml(p.name)}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+
+  if (app.customPresets.length) {
+    html += `<optgroup label="सेव किए गए कस्टम साइज">`;
+    app.customPresets.forEach(cp => {
+      html += `<option value="${cp.id}">${escHtml(cp.name)} (${cp.w} × ${cp.h} mm)</option>`;
+    });
+    html += `</optgroup>`;
+  }
+  html += `<option value="custom">✏️ कस्टम साइज डालें (Custom mm)...</option>`;
+  sel.innerHTML = html;
+
+  if (!Array.from(sel.options).some(o => o.value === app.paperId)) {
+    app.paperId = 'env10';
+  }
+  sel.value = app.paperId;
+  document.getElementById('customSizeBar').classList.toggle('show', app.paperId === 'custom');
+  updateOrientationUI();
+}
+
+function getActivePaperSpec() {
+  if (app.paperId === 'custom') {
+    const w = Math.max(40, Number(app.customW) || 105);
+    const h = Math.max(50, Number(app.customH) || 244);
+    return { id: 'custom', name: `Custom (${w}×${h} mm)`, w, h, thermal: w <= 85 };
+  }
+  const all = [...BUILTIN_PAPERS, ...app.customPresets];
+  const found = all.find(p => p.id === app.paperId) || BUILTIN_PAPERS[0];
+  if (found.thermal) {
+    return { ...found, effW: found.w, effH: found.h };
+  }
+  if (app.orientation === 'landscape') {
+    return { ...found, effW: Math.max(found.w, found.h), effH: Math.min(found.w, found.h) };
+  }
+  return { ...found, effW: Math.min(found.w, found.h), effH: Math.max(found.w, found.h) };
+}
+
+function onPaperChange() {
+  app.paperId = document.getElementById('paperSelect').value;
+  localStorage.setItem(STORE.PAPER, app.paperId);
+  document.getElementById('customSizeBar').classList.toggle('show', app.paperId === 'custom');
+  // Envelope #10 defaults to Portrait automatically when selected
+  if (app.paperId === 'env10') {
+    app.orientation = 'portrait';
+    localStorage.setItem(STORE.ORIENT, 'portrait');
+    updateOrientationUI();
+  }
+  renderPreview();
+}
+
+function setOrientation(ori) {
+  app.orientation = ori;
+  localStorage.setItem(STORE.ORIENT, ori);
+  updateOrientationUI();
+  renderPreview();
+}
+
+function updateOrientationUI() {
+  document.getElementById('oriPortraitBtn').classList.toggle('active', app.orientation === 'portrait');
+  document.getElementById('oriLandscapeBtn').classList.toggle('active', app.orientation === 'landscape');
+}
+
+function onCustomSizeInput() {
+  app.customW = Number(document.getElementById('custW').value) || 105;
+  app.customH = Number(document.getElementById('custH').value) || 244;
+  renderPreview();
+}
+
+function saveCustomPreset() {
+  const w = Math.max(40, Number(document.getElementById('custW').value) || 105);
+  const h = Math.max(50, Number(document.getElementById('custH').value) || 244);
+  const label = (document.getElementById('custLabel').value || '').trim() || `Custom ${w}×${h}`;
+  const id = 'cp_' + Date.now();
+  app.customPresets.push({ id, name: label, w, h, thermal: w <= 85 });
+  localStorage.setItem(STORE.CUSTOM_PRESETS, JSON.stringify(app.customPresets));
+  app.paperId = id;
+  localStorage.setItem(STORE.PAPER, id);
+  document.getElementById('custLabel').value = '';
+  populatePaperDropdown();
+  renderPreview();
+  showToast(`✅ कस्टम पेपर साइज सेव हुआ: ${label}`);
+}
+
+function onSlipOptionChange() {
+  app.showSalesmanOnSlip = document.getElementById('chkShowSalesman').checked;
+  localStorage.setItem(STORE.SHOW_SALESMAN, app.showSalesmanOnSlip ? '1' : '0');
+  renderPreview();
+}
+
+function buildEstimateSlipHtml(o, spec) {
+  const w = spec.effW || spec.w;
+  const h = spec.effH || spec.h;
+  const sizeClass = w <= 65 ? 'tiny' : (w <= 120 ? 'narrow' : '');
+  const minHStyle = spec.thermal ? '' : `min-height: ${Math.min(h, 297)}mm;`;
+  const rows = o.rows || [];
+  let sumQty = 0, sumFree = 0;
+  rows.forEach(r => { sumQty += Number(r.qty || 0); sumFree += Number(r.free || 0); });
+
+  return `
+    <div class="slip-sheet ${sizeClass}" style="width: ${w}mm; ${minHStyle}">
+      <div class="slip-ganesh">॥ श्री गणेशाय नमः ॥</div>
+      <div class="slip-title">ESTIMATE</div>
+      <div class="slip-meta-row">
+        <span><strong>Bill No:</strong> ${escHtml(o.billNo || '001')}</span>
+        <span><strong>Date:</strong> ${fmtDateDisplay(o.dateKey)}</span>
+      </div>
+      <div class="slip-party-box">
+        <div><strong>Party:</strong> ${escHtml(o.partyName || '-')}</div>
+        ${o.location ? `<div><strong>Route/Place:</strong> ${escHtml(o.location)}</div>` : ''}
+        ${o.partyMobile ? `<div><strong>Mob:</strong> ${escHtml(o.partyMobile)}</div>` : ''}
+        <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-top:2px;">
+          ${o.company ? `<span><strong>Firm:</strong> ${escHtml(o.company)}</span>` : ''}
+          ${app.showSalesmanOnSlip ? `<span><strong>Salesman:</strong> ${escHtml(o.staffName || '-')}</span>` : ''}
         </div>
+      </div>
 
-        <table>
-          <thead>
+      <table class="slip-table">
+        <thead>
+          <tr>
+            <th style="width:18px;">#</th>
+            <th>Item</th>
+            <th class="num">Qty</th>
+            <th class="num">Rate</th>
+            <th class="num">Amt</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((r, i) => {
+            const fr = Number(r.free || 0) > 0 ? `+${r.free}F` : '';
+            return `<tr>
+              <td>${i + 1}</td>
+              <td>${escHtml(r.item || '')}${r.pack ? ' <span style="font-size:0.9em;color:#333;">(' + escHtml(r.pack) + ')</span>' : ''}</td>
+              <td class="num">${Number(r.qty || 0)}${fr}</td>
+              <td class="num">${Number(r.netRate || 0).toFixed(2)}</td>
+              <td class="num"><strong>${Number(r.amount || 0).toFixed(2)}</strong></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+
+      <div class="slip-totals">
+        <div><strong>Total Qty:</strong> ${sumQty}${sumFree > 0 ? ' (+' + sumFree + ' Free)' : ''}</div>
+        <div class="slip-grand">Total: ₹${Number(o.total || 0).toFixed(2)}</div>
+      </div>
+
+      ${o.remark ? `<div style="margin-top:4px; font-size:10px;"><strong>Note:</strong> ${escHtml(o.remark)}</div>` : ''}
+
+      <div class="slip-footer">
+        <span>Mode: ${escHtml(o.paymentMode || 'Credit')}</span>
+        <span>${escHtml(o.savedAt || '')}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderPreview() {
+  const spec = getActivePaperSpec();
+  const w = spec.effW || spec.w;
+  const h = spec.effH || spec.h;
+  document.getElementById('paperDimInfo').textContent = spec.thermal
+    ? `साइज: ${w} mm Thermal Roll`
+    : `साइज: ${w} × ${h} mm (${app.orientation === 'portrait' ? 'Portrait' : 'Landscape'})`;
+
+  const stage = document.getElementById('previewStage');
+  const order = app.allOrders.find(o => o.id === app.activeOrderId);
+  if (!order) {
+    stage.innerHTML = `<div style="color:#475569; padding:50px; text-align:center;">प्रीव्यू देखने के लिए बाईं ओर से कोई ऑर्डर चुनें</div>`;
+    return;
+  }
+  stage.innerHTML = buildEstimateSlipHtml(order, spec);
+}
+
+function injectPageCss(wMm, hMm, isThermal) {
+  const styleEl = document.getElementById('dynamicPageStyle');
+  if (isThermal) {
+    styleEl.textContent = `@media print { @page { size: ${wMm}mm auto; margin: 0; } }`;
+  } else {
+    styleEl.textContent = `@media print { @page { size: ${wMm}mm ${hMm}mm; margin: 0; } }`;
+  }
+}
+
+async function printOrdersList(ordersToPrint) {
+  if (!ordersToPrint.length) { showToast('प्रिंट करने के लिए ऑर्डर चुनें'); return; }
+  const spec = getActivePaperSpec();
+  injectPageCss(spec.effW || spec.w, spec.effH || spec.h, spec.thermal);
+
+  const root = document.getElementById('printRoot');
+  root.innerHTML = ordersToPrint.map(o =>
+    `<div class="print-page-break">${buildEstimateSlipHtml(o, spec)}</div>`
+  ).join('');
+
+  window.print();
+
+  // Mark printed in Google Sheet
+  const idsToMark = ordersToPrint.filter(o => !o.deleted && !o.printed).map(o => o.id);
+  if (idsToMark.length) {
+    const res = await postActionToCloud({ action: 'markPrinted', ids: idsToMark, status: 'Printed' });
+    if (res && res.status === 'ok') {
+      const set = new Set(idsToMark);
+      app.allOrders.forEach(o => { if (set.has(o.id)) { o.printed = true; o.printStatus = 'Printed'; } });
+      renderAll();
+      showToast(`✅ ${idsToMark.length} बिल Printed मार्क हो गए`);
+    }
+  }
+}
+
+function printCurrentOrder() {
+  const o = app.allOrders.find(x => x.id === app.activeOrderId);
+  if (!o) { showToast('कोई ऑर्डर चुना नहीं गया'); return; }
+  printOrdersList([o]);
+}
+
+function batchPrintSelected() {
+  const list = getFilteredOrders().filter(o => app.selectedIds.has(o.id));
+  if (!list.length) { showToast('कृपया चेकबॉक्स से ऑर्डर चुनें'); return; }
+  printOrdersList(list);
+}
+
+// ==================== PICK LIST & LOADING SUMMARY ====================
+function normalizeKey(item, pack) {
+  const normItem = String(item || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const normPack = String(pack || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return normItem + '||' + normPack;
+}
+
+function computePickListData(orders) {
+  const map = new Map();
+  let grandQty = 0, grandFree = 0, grandAmt = 0;
+
+  orders.forEach(o => {
+    grandAmt += Number(o.total || 0);
+    (o.rows || []).forEach(r => {
+      const itemName = String(r.item || '').trim().replace(/\s+/g, ' ');
+      const pack = String(r.pack || '').trim().replace(/\s+/g, ' ');
+      if (!itemName) return;
+      const key = normalizeKey(itemName, pack);
+      const qty = Number(r.qty || 0);
+      const free = Number(r.free || 0);
+      const amt = Number(r.amount || 0);
+      grandQty += qty;
+      grandFree += free;
+
+      if (!map.has(key)) {
+        map.set(key, {
+          item: itemName,
+          pack: pack,
+          qty: 0,
+          free: 0,
+          totalPick: 0,
+          amount: 0,
+          bills: [],
+          parties: []
+        });
+      }
+      const entry = map.get(key);
+      entry.qty += qty;
+      entry.free += free;
+      entry.totalPick += (qty + free);
+      entry.amount += amt;
+      const bTag = '#' + (o.billNo || '-');
+      if (!entry.bills.includes(bTag)) entry.bills.push(bTag);
+      if (o.partyName && !entry.parties.includes(o.partyName)) entry.parties.push(o.partyName);
+    });
+  });
+
+  const items = Array.from(map.values()).sort((a, b) => a.item.localeCompare(b.item));
+  return { orders, items, grandQty, grandFree, grandPick: grandQty + grandFree, grandAmt };
+}
+
+function openPickListModal() {
+  const filtered = getFilteredOrders();
+  let targetOrders = filtered.filter(o => app.selectedIds.has(o.id));
+  if (!targetOrders.length) {
+    targetOrders = filtered;
+  }
+  if (!targetOrders.length) {
+    showToast('Pick List के लिए कोई ऑर्डर उपलब्ध नहीं है');
+    return;
+  }
+
+  const data = computePickListData(targetOrders);
+  app.lastPickData = data;
+
+  const billNums = targetOrders.map(o => '#' + (o.billNo || '-')).join(', ');
+  document.getElementById('plHeaderSummary').innerHTML = `
+    <strong>चुने गए बिल:</strong> ${targetOrders.length} पार्टी (${escHtml(billNums)}) &nbsp;|&nbsp;
+    <strong>कुल अलग आइटम:</strong> ${data.items.length} &nbsp;|&nbsp;
+    <strong>कुल माल निकालना है:</strong> <span style="color:#14532d; font-weight:900;">${data.grandPick}</span>
+    (Qty: ${data.grandQty} + Free: ${data.grandFree}) &nbsp;|&nbsp;
+    <strong>कुल वैल्यू:</strong> <strong style="color:#14532d;">${fmtMoney(data.grandAmt)}</strong>
+  `;
+
+  // Tab 1: Consolidated Item-Wise Pick List
+  document.getElementById('plItemsView').innerHTML = `
+    <table class="pl-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">Sr.</th>
+          <th>आइटम का नाम (Item Name)</th>
+          <th>पैक (Pack)</th>
+          <th class="num">Qty</th>
+          <th class="num">Free</th>
+          <th class="num">कुल माल निकालना</th>
+          <th>कितने बिल / पार्टी</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${data.items.map((it, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escHtml(it.item)}</strong></td>
+            <td>${escHtml(it.pack || '-')}</td>
+            <td class="num">${it.qty}</td>
+            <td class="num">${it.free}</td>
+            <td class="num" style="font-weight:900; font-size:13.5px; color:#14532d; background:#f0fdf4;">${it.totalPick}</td>
+            <td style="font-size:11.5px; color:#334155;"><strong>${it.bills.length} बिल:</strong> ${escHtml(it.bills.join(', '))}</td>
+          </tr>
+        `).join('')}
+        <tr style="font-weight:900; background:#e2e8f0;">
+          <td colspan="3" style="text-align:right;">कुल योग (GRAND TOTAL)</td>
+          <td class="num">${data.grandQty}</td>
+          <td class="num">${data.grandFree}</td>
+          <td class="num" style="color:#14532d; font-size:14px;">${data.grandPick}</td>
+          <td>${targetOrders.length} बिल · ${fmtMoney(data.grandAmt)}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  // Tab 2: Party-Wise Dispatch / Vehicle Loading Breakup
+  document.getElementById('plPartiesView').innerHTML = targetOrders.map((o, idx) => `
+    <div class="pl-party-card">
+      <div class="pl-party-hdr">
+        <span>${idx + 1}. [#${escHtml(o.billNo || '-')}] ${escHtml(o.partyName)} ${o.location ? ' — 📍 ' + escHtml(o.location) : ''}</span>
+        <span>👤 ${escHtml(o.staffName || '-')} &nbsp;|&nbsp; <strong style="color:#14532d;">${fmtMoney(o.total)}</strong></span>
+      </div>
+      <table class="pl-table" style="margin:0;">
+        <thead>
+          <tr>
+            <th style="background:#334155; border-color:#334155; width:34px;">#</th>
+            <th style="background:#334155; border-color:#334155;">आइटम</th>
+            <th style="background:#334155; border-color:#334155;">पैक</th>
+            <th class="num" style="background:#334155; border-color:#334155;">Qty</th>
+            <th class="num" style="background:#334155; border-color:#334155;">Free</th>
+            <th class="num" style="background:#334155; border-color:#334155;">रेट ₹</th>
+            <th class="num" style="background:#334155; border-color:#334155;">अमाउंट ₹</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${(o.rows || []).map((r, ri) => `
             <tr>
-              <th style="text-align:center;">क्र.</th>
-              <th style="text-align:left;">आइटम / पैक</th>
-              <th style="text-align:center;">Qty</th>
-              <th style="text-align:right;">रेट (₹)</th>
-              <th style="text-align:right;">अमाउंट (₹)</th>
+              <td>${ri + 1}</td>
+              <td>${escHtml(r.item)}</td>
+              <td>${escHtml(r.pack || '-')}</td>
+              <td class="num">${Number(r.qty || 0)}</td>
+              <td class="num">${Number(r.free || 0)}</td>
+              <td class="num">${Number(r.netRate || 0).toFixed(2)}</td>
+              <td class="num"><strong>${Number(r.amount || 0).toFixed(2)}</strong></td>
             </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('');
 
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;background:#f1f5f9;border:1px solid #94a3b8;border-radius:6px;">
-          <div style="font-weight:700;">
-            कुल Qty: ${m.totalQty}${m.totalFree > 0 ? ` (+${m.totalFree} Free)` : ''} &nbsp;|&nbsp; पेमेंट: ${esc(order.paymentMode || 'Credit')}
-          </div>
-          <div style="font-size:${paperSize === 'a4' ? '16px' : '14px'};font-weight:900;color:#0e5133;">
-            कुल अमाउंट: ₹${formatINR(m.total)}
-          </div>
+  switchPickListTab('items');
+  document.getElementById('pickListModal').classList.add('open');
+}
+
+function switchPickListTab(tab) {
+  document.getElementById('plItemsView').style.display = tab === 'items' ? 'block' : 'none';
+  document.getElementById('plPartiesView').style.display = tab === 'parties' ? 'block' : 'none';
+  document.getElementById('plTabItemsBtn').classList.toggle('active', tab === 'items');
+  document.getElementById('plTabPartyBtn').classList.toggle('active', tab === 'parties');
+}
+
+function exportPickListExcel() {
+  const data = app.lastPickData;
+  if (!data) return;
+  if (typeof XLSX === 'undefined') { showToast('Excel लाइब्रेरी लोड नहीं हुई'); return; }
+
+  // Sheet 1: Consolidated Item Pick List
+  const sheet1Rows = data.items.map((it, idx) => ({
+    'Sr.': idx + 1,
+    'Item Name': it.item,
+    'Pack': it.pack || '',
+    'Total Qty': it.qty,
+    'Total Free': it.free,
+    'Total Pick (Qty+Free)': it.totalPick,
+    'Bills Count': it.bills.length,
+    'Bill Numbers': it.bills.join(', '),
+    'Approx Value (Rs)': Number(it.amount.toFixed(2))
+  }));
+  sheet1Rows.push({
+    'Sr.': '',
+    'Item Name': 'GRAND TOTAL',
+    'Pack': '',
+    'Total Qty': data.grandQty,
+    'Total Free': data.grandFree,
+    'Total Pick (Qty+Free)': data.grandPick,
+    'Bills Count': data.orders.length,
+    'Bill Numbers': '',
+    'Approx Value (Rs)': Number(data.grandAmt.toFixed(2))
+  });
+
+  // Sheet 2: Party-wise Dispatch Breakup
+  const sheet2Rows = [];
+  data.orders.forEach(o => {
+    (o.rows || []).forEach((r, ri) => {
+      sheet2Rows.push({
+        'Bill No': o.billNo || '',
+        'Date': o.dateKey || '',
+        'Party Name': o.partyName || '',
+        'Route / Location': o.location || '',
+        'Party Mobile': o.partyMobile || '',
+        'Salesman': o.staffName || '',
+        'Company': o.company || '',
+        'Sr.': ri + 1,
+        'Item Name': r.item || '',
+        'Pack': r.pack || '',
+        'Qty': Number(r.qty || 0),
+        'Free': Number(r.free || 0),
+        'Total Pick': Number(r.qty || 0) + Number(r.free || 0),
+        'Net Rate': Number(r.netRate || 0),
+        'Amount': Number(r.amount || 0)
+      });
+    });
+  });
+
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.json_to_sheet(sheet1Rows);
+  ws1['!cols'] = [
+    { wch: 5 }, { wch: 28 }, { wch: 12 }, { wch: 10 }, { wch: 10 },
+    { wch: 18 }, { wch: 12 }, { wch: 24 }, { wch: 15 }
+  ];
+  const ws2 = XLSX.utils.json_to_sheet(sheet2Rows);
+  ws2['!cols'] = [
+    { wch: 9 }, { wch: 12 }, { wch: 24 }, { wch: 16 }, { wch: 13 },
+    { wch: 16 }, { wch: 18 }, { wch: 5 }, { wch: 26 }, { wch: 10 },
+    { wch: 8 }, { wch: 8 }, { wch: 11 }, { wch: 10 }, { wch: 12 }
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws1, 'Item_Pick_List');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Party_Dispatch_Breakup');
+  XLSX.writeFile(wb, `PickList_Loading_${todayKey()}.xlsx`);
+  showToast('✅ 2-शीट Pick List Excel डाउनलोड हो गई');
+}
+
+function printPickList(mode) {
+  const data = app.lastPickData;
+  if (!data) return;
+  // Use A4 portrait for Pick List printing
+  injectPageCss(210, 297, false);
+
+  const nowStr = new Date().toLocaleString('en-IN', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  const billList = data.orders.map(o => '#' + (o.billNo || '-')).join(', ');
+
+  const page1Html = `
+    <div class="print-page-break" style="padding:10mm; font-family:Arial,'Noto Sans Devanagari',sans-serif; color:#000;">
+      <div style="text-align:center; font-size:11px; font-weight:700;">॥ श्री गणेशाय नमः ॥</div>
+      <div style="text-align:center; font-size:18px; font-weight:900; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:8px;">
+        गोदाम PICK LIST / गाड़ी लोडिंग समरी
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <span><strong>प्रिंट समय:</strong> ${escHtml(nowStr)}</span>
+        <span><strong>कुल बिल:</strong> ${data.orders.length} (${escHtml(billList)})</span>
+        <span><strong>कुल अमाउंट:</strong> ${fmtMoney(data.grandAmt)}</span>
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr style="background:#eee;">
+            <th style="border:1px solid #000; padding:5px; width:28px;">☑</th>
+            <th style="border:1px solid #000; padding:5px; width:30px;">#</th>
+            <th style="border:1px solid #000; padding:5px; text-align:left;">आइटम का नाम</th>
+            <th style="border:1px solid #000; padding:5px;">पैक</th>
+            <th style="border:1px solid #000; padding:5px; text-align:right;">Qty</th>
+            <th style="border:1px solid #000; padding:5px; text-align:right;">Free</th>
+            <th style="border:1px solid #000; padding:5px; text-align:right;">कुल निकालना</th>
+            <th style="border:1px solid #000; padding:5px; text-align:left;">बिल नं</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.items.map((it, idx) => `
+            <tr>
+              <td style="border:1px solid #000; padding:5px; text-align:center; font-size:14px;">☐</td>
+              <td style="border:1px solid #000; padding:5px; text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #000; padding:5px;"><strong>${escHtml(it.item)}</strong></td>
+              <td style="border:1px solid #000; padding:5px; text-align:center;">${escHtml(it.pack || '-')}</td>
+              <td style="border:1px solid #000; padding:5px; text-align:right;">${it.qty}</td>
+              <td style="border:1px solid #000; padding:5px; text-align:right;">${it.free}</td>
+              <td style="border:1px solid #000; padding:5px; text-align:right; font-weight:900; font-size:13px;">${it.totalPick}</td>
+              <td style="border:1px solid #000; padding:5px; font-size:10.5px;">${escHtml(it.bills.join(', '))}</td>
+            </tr>
+          `).join('')}
+          <tr style="font-weight:900; background:#f1f5f9;">
+            <td colspan="4" style="border:1px solid #000; padding:6px; text-align:right;">कुल योग</td>
+            <td style="border:1px solid #000; padding:6px; text-align:right;">${data.grandQty}</td>
+            <td style="border:1px solid #000; padding:6px; text-align:right;">${data.grandFree}</td>
+            <td style="border:1px solid #000; padding:6px; text-align:right; font-size:14px;">${data.grandPick}</td>
+            <td style="border:1px solid #000; padding:6px;">${data.orders.length} बिल</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  let page2Html = '';
+  if (mode === 'both') {
+    page2Html = `
+      <div class="print-page-break" style="padding:10mm; font-family:Arial,'Noto Sans Devanagari',sans-serif; color:#000;">
+        <div style="text-align:center; font-size:16px; font-weight:900; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:10px;">
+          पार्टी-वाइज डिस्पैच / डिलीवरी शीट (${data.orders.length} पार्टी)
         </div>
-        ${order.remark ? `<div style="margin-top:6px;font-size:11px;"><b>नोट / रिमार्क:</b> ${esc(order.remark)}</div>` : ''}
+        ${data.orders.map((o, idx) => `
+          <div style="border:1px solid #000; margin-bottom:8px; page-break-inside:avoid;">
+            <div style="background:#eee; padding:5px 8px; font-size:12px; font-weight:800; display:flex; justify-content:space-between; border-bottom:1px solid #000;">
+              <span>${idx + 1}. [#${escHtml(o.billNo || '-')}] ${escHtml(o.partyName)} ${o.location ? '(' + escHtml(o.location) + ')' : ''}</span>
+              <span>Salesman: ${escHtml(o.staffName || '-')} | Total: ${fmtMoney(o.total)}</span>
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:11px;">
+              <tbody>
+                ${(o.rows || []).map((r, ri) => `
+                  <tr>
+                    <td style="padding:3px 6px; border-bottom:1px dotted #aaa; width:24px;">${ri + 1}</td>
+                    <td style="padding:3px 6px; border-bottom:1px dotted #aaa;">${escHtml(r.item)}${r.pack ? ' (' + escHtml(r.pack) + ')' : ''}</td>
+                    <td style="padding:3px 6px; border-bottom:1px dotted #aaa; text-align:right; white-space:nowrap;"><strong>${Number(r.qty||0)}${Number(r.free||0)>0 ? '+'+r.free+'F' : ''}</strong></td>
+                    <td style="padding:3px 6px; border-bottom:1px dotted #aaa; text-align:right; white-space:nowrap;">@ ₹${Number(r.netRate||0).toFixed(2)}</td>
+                    <td style="padding:3px 6px; border-bottom:1px dotted #aaa; text-align:right; white-space:nowrap;"><strong>₹${Number(r.amount||0).toFixed(2)}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `).join('')}
       </div>
     `;
   }
 
-  /* ============================================================================
-     PRINTING ENGINE
-  ============================================================================ */
-  function applyDynamicPrintSize(paperSize) {
-    let css = '@page { size: A4 portrait; margin: 10mm; }';
-    if (paperSize === 'a5') css = '@page { size: A5 portrait; margin: 8mm; }';
-    else if (paperSize === 't80') css = '@page { size: 80mm auto; margin: 2mm; }';
-    else if (paperSize === 't58') css = '@page { size: 58mm auto; margin: 1.5mm; }';
-    $('dynamicPrintSize').textContent = css;
+  document.getElementById('printRoot').innerHTML = page1Html + page2Html;
+  window.print();
+}
+
+// ==================== AUTO-SYNC, SOUND & SETTINGS ====================
+function startAutoSyncTimer() {
+  clearInterval(app.syncTimer);
+  if (app.autoSync) {
+    app.syncTimer = setInterval(() => fetchOrdersFromCloud(false), 20000);
   }
+}
 
-  function printOrders(list) {
-    if (!list.length) {
-      return showToast('प्रिंट करने के लिए पहले कोई ऑर्डर चुनें।', '⚠️');
-    }
-    applyDynamicPrintSize(state.paperSize);
-    $('printArea').innerHTML = list.map(o => `
-      <div class="print-slip-page">
-        ${buildEstimateSlipHtml(o, state.paperSize)}
-      </div>
-    `).join('');
+function toggleAutoSync() {
+  app.autoSync = !app.autoSync;
+  document.getElementById('autoSyncBtn').textContent = app.autoSync ? '⏱️ Auto: ON (20s)' : '⏸️ Auto: OFF';
+  document.getElementById('liveDot').classList.toggle('paused', !app.autoSync);
+  startAutoSyncTimer();
+}
 
-    const ids = list.map(o => o.orderId);
-    setTimeout(() => {
-      window.print();
-      updatePrintedStatus(ids, true);
-      showToast(`${list.length} एस्टीमेट बिल Printed ✅ मार्क हो गए!`, '🖨️');
-    }, 80);
-  }
+function toggleSound() {
+  app.soundOn = !app.soundOn;
+  document.getElementById('soundBtn').textContent = app.soundOn ? '🔔 साउंड: ON' : '🔕 साउंड: OFF';
+}
 
-  /* ============================================================================
-     FILTERS & RENDERING
-  ============================================================================ */
-  function populateFilterDropdowns() {
-    const fill = (id, values, labelAll) => {
-      const sel = $(id);
-      const prev = sel.value;
-      const uniq = Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b));
-      sel.innerHTML = `<option value="">${labelAll}</option>` + uniq.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-      if (uniq.includes(prev)) sel.value = prev;
-    };
-    fill('filterFirm', state.orders.map(o => o.firmName), 'सभी फर्म');
-    fill('filterRoute', state.orders.map(o => o.party.location), 'सभी रूट');
-    fill('filterSalesman', state.orders.map(o => o.staffName), 'सभी सेल्समैन');
-  }
+function openSettingsModal() {
+  document.getElementById('setSheetUrl').value = getSheetUrl();
+  document.getElementById('settingsModal').classList.add('open');
+}
 
-  function getFilteredOrders() {
-    const fDate = $('filterDate').value;
-    const fFirm = $('filterFirm').value;
-    const fRoute = $('filterRoute').value;
-    const fSales = $('filterSalesman').value;
-    const fStatus = $('filterStatus').value;
-    const q = $('filterSearch').value.trim().toLowerCase();
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
 
-    return state.orders.filter(o => {
-      if (fDate && o.dateKey !== fDate) return false;
-      if (fFirm && o.firmName !== fFirm) return false;
-      if (fRoute && o.party.location !== fRoute) return false;
-      if (fSales && o.staffName !== fSales) return false;
-      if (fStatus === 'pending' && o.printed) return false;
-      if (fStatus === 'printed' && !o.printed) return false;
-      if (q) {
-        const hay = `${o.estNo} ${o.party.name} ${o.party.location} ${o.party.mobile} ${o.staffName}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }
+function saveSettingsUrl() {
+  const val = document.getElementById('setSheetUrl').value.trim();
+  if (!val) return;
+  localStorage.setItem(STORE.URL, val);
+  closeModal('settingsModal');
+  showToast('✅ Google Sheet URL सेव हो गया');
+  fetchOrdersFromCloud(true);
+}
 
-  function renderKPIs(filtered) {
-    const todayKey = getTodayKey();
-    const todayCount = state.orders.filter(o => o.dateKey === todayKey).length;
-    const pendingCount = filtered.filter(o => !o.printed).length;
-    const printedCount = filtered.filter(o => o.printed).length;
-    const totalVal = filtered.reduce((s, o) => s + computeOrderMetrics(o).total, 0);
+function resetSettingsUrl() {
+  localStorage.removeItem(STORE.URL);
+  document.getElementById('setSheetUrl').value = DEFAULT_SHEET_URL;
+  showToast('डिफ़ॉल्ट URL सेट किया गया');
+}
 
-    $('kpiTodayOrders').textContent = todayCount;
-    $('kpiPendingPrint').textContent = pendingCount;
-    $('kpiPrintedCount').textContent = printedCount;
-    $('kpiTotalValue').textContent = '₹' + formatINR(totalVal);
-  }
-
-  function syncPaperPills() {
-    document.querySelectorAll('.paper-pill').forEach(btn => {
-      const on = btn.dataset.paper === state.paperSize;
-      btn.className = `paper-pill px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
-        on ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-brand-50'
-      }`;
-    });
-  }
-
-  function renderOrdersList(filtered) {
-    $('filteredCountLabel').textContent = `${filtered.length} ऑर्डर`;
-    const checkedInList = filtered.filter(o => state.selectedIds.has(o.orderId));
-    $('selectedCountBadge').textContent = checkedInList.length;
-    $('selectAllChk').checked = filtered.length > 0 && checkedInList.length === filtered.length;
-    $('selectAllChk').indeterminate = checkedInList.length > 0 && checkedInList.length < filtered.length;
-
-    if (!filtered.length) {
-      $('ordersListContainer').innerHTML = `
-        <div class="card-surface rounded-2xl p-8 text-center text-xs text-slate-500 space-y-2">
-          <div>इस तारीख / फ़िल्टर में अभी कोई ऑर्डर नहीं है।</div>
-          <div>सभी तारीखों के ऑर्डर देखने के लिए <b>"सभी तारीखें"</b> दबाएं या प्रिंट टेस्ट करने के लिए <b>"＋ टेस्ट ऑर्डर (डेमो)"</b> दबाएं।</div>
-        </div>
-      `;
-      return;
-    }
-
-    $('ordersListContainer').innerHTML = filtered.map(o => {
-      const m = computeOrderMetrics(o);
-      const isChecked = state.selectedIds.has(o.orderId);
-      const isPreview = state.previewOrderId === o.orderId;
-      const statusBadge = o.printed
-        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✅ Printed</span>'
-        : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">⏳ Pending</span>';
-
-      return `
-        <div data-card-id="${esc(o.orderId)}" class="card-surface rounded-2xl p-3.5 cursor-pointer transition ${
-          isPreview ? 'ring-2 ring-brand-600 bg-brand-50/40' : 'hover:border-brand-400'
-        }">
-          <div class="flex items-start gap-3">
-            <input type="checkbox" class="custom-checkbox mt-1 shrink-0" data-chk-id="${esc(o.orderId)}" ${isChecked ? 'checked' : ''}>
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                  <span class="px-2 py-0.5 rounded-lg bg-brand-700 text-white text-[11px] font-extrabold">#${esc(o.estNo)}</span>
-                  <span class="font-extrabold text-sm text-slate-900 truncate">${esc(o.party.name)}</span>
-                  ${statusBadge}
-                </div>
-                <div class="font-extrabold text-sm sm:text-base text-brand-700 shrink-0">₹${formatINR(m.total)}</div>
-              </div>
-
-              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
-                <span>📍 <b>${esc(o.party.location || '-')}</b></span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">🏢 ${esc(o.firmName)}</span>
-                ${o.staffName ? `<span>👤 ${esc(o.staffName)}</span>` : ''}
-                <span>📅 ${esc(formatDateDDMMYYYY(o.dateKey))}${o.timeDisplay ? ' · ' + esc(o.timeDisplay) : ''}</span>
-                <span>📦 ${m.rows.length} आइटम</span>
-              </div>
-
-              <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button type="button" data-action="toggle-status" data-id="${esc(o.orderId)}"
-                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
-                  ${o.printed ? '↩️ Pending करें' : '✅ Printed'}
-                </button>
-                <button type="button" data-action="print" data-id="${esc(o.orderId)}"
-                  class="px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold">
-                  🖨️ प्रिंट
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderPreview(filtered) {
-    let order = state.orders.find(o => o.orderId === state.previewOrderId);
-    if (!order && filtered.length) {
-      order = filtered[0];
-      state.previewOrderId = order.orderId;
-    }
-    if (!order) {
-      $('previewStage').innerHTML = `<div class="text-center py-12 text-xs text-slate-500">प्रीव्यू देखने के लिए बाईं ओर से कोई ऑर्डर चुनें।</div>`;
-      return;
-    }
-    $('previewStage').innerHTML = buildEstimateSlipHtml(order, state.paperSize);
-    $('toggleStatusPreviewBtn').textContent = order.printed ? '↩️ Pending करें' : '✅ Printed मार्क करें';
-  }
-
-  function renderAll() {
-    populateFilterDropdowns();
-    const filtered = getFilteredOrders();
-    renderKPIs(filtered);
-    syncPaperPills();
-    renderOrdersList(filtered);
-    renderPreview(filtered);
-    updateHeaderToggles();
-  }
-
-  function updateHeaderToggles() {
-    $('autoRefreshToggleBtn').textContent = state.autoRefreshOn
-      ? `⏱️ Auto: ON (${state.refreshSeconds}s)`
-      : '⏱️ Auto: OFF';
-    $('soundToggleBtn').textContent = state.soundOn ? '🔊 साउंड ON' : '🔇 साउंड OFF';
-  }
-
-  function restartAutoRefresh() {
-    clearInterval(state.timerId);
-    if (state.autoRefreshOn) {
-      state.timerId = setInterval(() => fetchLiveOrders(false), state.refreshSeconds * 1000);
-    }
-  }
-
-  /* ============================================================================
-     EVENT LISTENERS
-  ============================================================================ */
-  $('autoRefreshToggleBtn').addEventListener('click', () => {
-    state.autoRefreshOn = !state.autoRefreshOn;
-    updateHeaderToggles();
-    restartAutoRefresh();
-  });
-
-  $('soundToggleBtn').addEventListener('click', () => {
-    state.soundOn = !state.soundOn;
-    localStorage.setItem(STORAGE_KEYS.SOUND, String(state.soundOn));
-    updateHeaderToggles();
-    if (state.soundOn) playNotificationChime();
-  });
-
-  $('refreshBtn').addEventListener('click', () => fetchLiveOrders(true));
-
-  $('testOrderBtn').addEventListener('click', () => {
-    const num = state.demoCounter++;
-    const estNo = 'D' + String(num).padStart(2, '0');
-    const demoOrder = {
-      orderId: 'DEMO_' + Date.now(),
-      estNo,
-      dateKey: $('filterDate').value || getTodayKey(),
-      timeDisplay: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
-      firmName: 'GAUTAM AGENCIES',
-      staffName: 'रमेश जी (डेमो)',
-      paymentMode: 'Credit',
-      remark: 'टेस्ट प्रिंट ऑर्डर',
-      printed: false,
-      isDemo: true,
-      party: { name: 'SHARMA KIRANA STORE', location: 'LAKHARA CHOWK', mobile: '9829145210' },
-      rows: [
-        { item: 'Good Day Biscuit', pack: '100g', qty: 20, free: 2, netRate: 8.64, amount: 172.80 },
-        { item: 'SAM Regular Tea', pack: '250g', qty: 10, free: 0, netRate: 95.00, amount: 950.00 }
-      ],
-      total: 1122.80
-    };
-    state.orders.unshift(demoOrder);
-    state.previewOrderId = demoOrder.orderId;
-    playNotificationChime();
-    renderAll();
-    showToast(`टेस्ट ऑर्डर #${estNo} जुड़ गया — अब आप प्रिंट टेस्ट कर सकते हैं!`, '🔔');
-  });
-
-  $('dismissErrorBtn').addEventListener('click', hideErrorBanner);
-
-  // Filters
-  ['filterDate', 'filterFirm', 'filterRoute', 'filterSalesman', 'filterStatus', 'filterSearch'].forEach(id => {
-    $(id).addEventListener('input', renderAll);
-    $(id).addEventListener('change', renderAll);
-  });
-
-  $('allDatesBtn').addEventListener('click', () => {
-    $('filterDate').value = '';
-    state.fetchAllDates = true;
-    fetchLiveOrders(true);
-  });
-
-  // Paper Size Pills
-  $('paperSizePills').addEventListener('click', e => {
-    const btn = e.target.closest('[data-paper]');
-    if (!btn) return;
-    state.paperSize = btn.dataset.paper;
-    localStorage.setItem(STORAGE_KEYS.PAPER, state.paperSize);
-    renderAll();
-  });
-
-  // Selection & Batch Print
-  $('selectAllChk').addEventListener('change', e => {
-    const filtered = getFilteredOrders();
-    if (e.target.checked) filtered.forEach(o => state.selectedIds.add(o.orderId));
-    else filtered.forEach(o => state.selectedIds.delete(o.orderId));
-    renderAll();
-  });
-
-  $('selectPendingBtn').addEventListener('click', () => {
-    state.selectedIds.clear();
-    const pending = getFilteredOrders().filter(o => !o.printed);
-    pending.forEach(o => state.selectedIds.add(o.orderId));
-    renderAll();
-    showToast(`${pending.length} Pending ऑर्डर चुने गए।`, '⏳');
-  });
-
-  $('batchPrintBtn').addEventListener('click', () => {
-    const selected = getFilteredOrders().filter(o => state.selectedIds.has(o.orderId));
-    printOrders(selected);
-  });
-
-  // Orders List Actions
-  $('ordersListContainer').addEventListener('click', e => {
-    const chk = e.target.closest('[data-chk-id]');
-    if (chk) {
-      if (chk.checked) state.selectedIds.add(chk.dataset.chkId);
-      else state.selectedIds.delete(chk.dataset.chkId);
-      renderAll();
-      return;
-    }
-
-    const actBtn = e.target.closest('[data-action]');
-    if (actBtn) {
-      const order = state.orders.find(o => o.orderId === actBtn.dataset.id);
-      if (!order) return;
-      state.previewOrderId = order.orderId;
-      if (actBtn.dataset.action === 'print') {
-        renderAll();
-        printOrders([order]);
-      } else if (actBtn.dataset.action === 'toggle-status') {
-        updatePrintedStatus([order.orderId], !order.printed);
-      }
-      return;
-    }
-
-    const card = e.target.closest('[data-card-id]');
-    if (card) {
-      state.previewOrderId = card.dataset.cardId;
-      renderAll();
-    }
-  });
-
-  // Preview Header Actions
-  $('singlePrintBtn').addEventListener('click', () => {
-    const order = state.orders.find(o => o.orderId === state.previewOrderId);
-    if (order) printOrders([order]);
-  });
-
-  $('toggleStatusPreviewBtn').addEventListener('click', () => {
-    const order = state.orders.find(o => o.orderId === state.previewOrderId);
-    if (order) updatePrintedStatus([order.orderId], !order.printed);
-  });
-
-  // Settings Modal
-  $('openSettingsBtn').addEventListener('click', () => {
-    $('settingScriptUrl').value = state.scriptUrl || DEFAULT_SCRIPT_URL;
-    $('settingInterval').value = String(state.refreshSeconds);
-    $('settingsModal').classList.remove('hidden');
-  });
-
-  $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
-
-  $('testSoundBtn').addEventListener('click', () => {
-    const prev = state.soundOn;
-    state.soundOn = true;
-    playNotificationChime();
-    state.soundOn = prev;
-  });
-
-  $('saveSettingsBtn').addEventListener('click', () => {
-    state.scriptUrl = $('settingScriptUrl').value.trim() || DEFAULT_SCRIPT_URL;
-    state.refreshSeconds = Number($('settingInterval').value) || 20;
-    localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, state.scriptUrl);
-    localStorage.setItem(STORAGE_KEYS.INTERVAL, String(state.refreshSeconds));
-    $('settingsModal').classList.add('hidden');
-    updateHeaderToggles();
-    restartAutoRefresh();
-    fetchLiveOrders(true);
-  });
-
-  $('resetDefaultUrlBtn').addEventListener('click', () => {
-    state.scriptUrl = DEFAULT_SCRIPT_URL;
-    localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, DEFAULT_SCRIPT_URL);
-    $('settingScriptUrl').value = DEFAULT_SCRIPT_URL;
-    showToast('डिफ़ॉल्ट Google Sheet लिंक रीसेट हो गया!', '🔄');
-  });
-
-  /* ============================================================================
-     BOOT
-  ============================================================================ */
-  $('filterDate').value = getTodayKey();
-  renderAll();
-  fetchLiveOrders(false);
-  restartAutoRefresh();
+// ==================== INIT ====================
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('chkShowSalesman').checked = app.showSalesmanOnSlip;
+  populatePaperDropdown();
+  fetchOrdersFromCloud(false);
+  startAutoSyncTimer();
 });
 </script>
 </body>

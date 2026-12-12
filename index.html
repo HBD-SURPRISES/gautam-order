@@ -1,2960 +1,1912 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>GAUTAM AGENCIES | Order Diary</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#14532d">
+<title>Gautam Agencies | Multi-Firm Order Diary</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
-    --g-dark: #0e5133;
-    --g-mid: #146c43;
-    --g-light: #1d7a4c;
-    --g-soft: #eef7f2;
-    --g-soft-2: #d8ede1;
-    --bg: #f3f7f4;
+    --green-dark: #14532d;
+    --green-main: #166534;
+    --green-light: #22c55e;
+    --green-soft: #dcfce7;
+    --bg: #f1f5f9;
     --card: #ffffff;
-    --border: #dce7df;
-    --text: #162e23;
-    --muted: #5a7165;
-    --danger: #dc2626;
-    --danger-bg: #fef2f2;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
     --amber: #d97706;
-    --amber-bg: #fffbeb;
-    --radius: 14px;
-    --shadow: 0 2px 10px rgba(14, 81, 51, 0.06);
+    --red: #dc2626;
+    --blue: #1d4ed8;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif;
-    font-size: 14px;
-    line-height: 1.45;
-    min-height: 100vh;
-    overflow-x: hidden;
+  body {
+    margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 76px; font-size: 14px;
   }
-  button, input, select, textarea {
-    font-family: inherit;
-    font-size: 13px;
-  }
-  button { cursor: pointer; border: none; background: none; }
-  input, select, textarea {
-    border: 1px solid #cbd9d0;
-    border-radius: 10px;
-    padding: 9px 11px;
-    background: #fff;
-    color: var(--text);
-    width: 100%;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--g-mid);
-    box-shadow: 0 0 0 3px rgba(20, 108, 67, 0.14);
-  }
-  .hidden { display: none !important; }
 
-  /* ==================== SINGLE UNIFIED GREEN HEADER ==================== */
+  /* Single Compact Green Header */
   .app-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: linear-gradient(100deg, var(--g-dark) 0%, var(--g-light) 100%);
-    color: #fff;
-    box-shadow: 0 3px 12px rgba(14, 81, 51, 0.22);
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+    color: #fff; padding: 8px 10px;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16);
   }
-  .header-inner {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 9px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+  .firm-wrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; }
+  .firm-select {
+    width: 100%; max-width: 190px; background: rgba(255,255,255,0.16);
+    color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px; padding: 6px 8px; font-size: 13px; font-weight: 700;
+    outline: none;
   }
-  /* Company Switcher */
-  .company-wrap { position: relative; flex-shrink: 0; }
-  .company-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.26);
-    color: #fff;
-    padding: 7px 12px;
-    border-radius: 12px;
-    font-weight: 800;
-    font-size: 13.5px;
-    max-width: 240px;
-    transition: background .15s;
+  .firm-select option { color: #0f172a; background: #fff; }
+  .hdr-btn {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
   }
-  .company-btn:hover { background: rgba(255,255,255,0.22); }
-  .company-avatar {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: rgba(255,255,255,0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .company-name-txt {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .company-arrow { font-size: 11px; opacity: 0.9; flex-shrink: 0; }
+  .hdr-btn:active { transform: scale(0.96); }
+  .staff-pill { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; }
+  .sync-dot.pending { background: #fbbf24; }
+  .sync-dot.syncing { background: #38bdf8; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-  .dropdown-panel {
-    position: absolute;
-    top: calc(100% + 7px);
-    left: 0;
-    width: 295px;
-    max-width: calc(100vw - 24px);
-    background: #fff;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    box-shadow: 0 14px 36px rgba(10, 42, 26, 0.24);
-    z-index: 90;
-    overflow: hidden;
-  }
-  .dropdown-head {
-    background: var(--g-soft);
-    padding: 9px 12px;
-    font-size: 11.5px;
-    font-weight: 800;
-    color: var(--g-dark);
-    border-bottom: 1px solid var(--border);
-  }
-  .dropdown-list {
-    max-height: 240px;
-    overflow-y: auto;
-  }
-  .firm-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 9px 12px;
-    border-bottom: 1px solid #eef4f0;
-  }
-  .firm-item.active { background: var(--g-soft); }
-  .firm-select-btn {
-    flex: 1;
-    text-align: left;
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--text);
-    padding: 2px 0;
-    word-break: break-word;
-  }
-  .firm-item.active .firm-select-btn { color: var(--g-mid); font-weight: 800; }
-  .firm-mini-btn {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    background: #f3f7f4;
-  }
-  .firm-mini-btn:hover { background: var(--g-soft-2); }
-  .firm-mini-btn.del:hover { background: #fee2e2; }
-  .dropdown-add-box {
-    padding: 10px;
-    background: #f8fbf9;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 6px;
-  }
-  .dropdown-add-box input { padding: 7px 9px; font-size: 12px; }
-  .dropdown-add-box button {
-    background: var(--g-mid);
-    color: #fff;
-    padding: 7px 11px;
-    border-radius: 9px;
-    font-weight: 700;
-    font-size: 11.5px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+  /* Main Container */
+  .container { max-width: 720px; margin: 0 auto; padding: 10px; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
 
-  /* Navigation Tabs INSIDE SAME Header */
-  .nav-tabs {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex: 1;
-    justify-content: center;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .nav-tabs::-webkit-scrollbar { display: none; }
-  .nav-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 11px;
-    border-radius: 10px;
-    color: rgba(255,255,255,0.92);
-    font-weight: 700;
-    font-size: 12.5px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: background .15s, color .15s;
-  }
-  .nav-tab:hover { background: rgba(255,255,255,0.16); }
-  .nav-tab.active {
-    background: #fff;
-    color: var(--g-dark);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-  }
-  .tab-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 99px;
-    font-size: 10.5px;
-    font-weight: 800;
-    background: #fbbf24;
-    color: #162e23;
-  }
-  .nav-tab.active .tab-badge { background: var(--g-mid); color: #fff; }
-
-  /* Right Controls */
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-shrink: 0;
-  }
-  .staff-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 11px;
-    border-radius: 99px;
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.26);
-    color: #fff;
-    font-weight: 700;
-    font-size: 12px;
-    max-width: 145px;
-  }
-  .staff-btn span.staff-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .icon-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.15);
-    border: 1px solid rgba(255,255,255,0.26);
-    color: #fff;
-    font-size: 15px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .icon-btn:hover, .staff-btn:hover { background: rgba(255,255,255,0.24); }
-
-  @media (max-width: 850px) {
-    .header-inner { padding: 8px 10px; gap: 7px; }
-    .company-wrap { order: 1; max-width: calc(100% - 148px); }
-    .company-btn { max-width: 100%; padding: 6px 9px; font-size: 12.5px; }
-    .header-right { order: 2; }
-    .nav-tabs {
-      order: 3;
-      flex: 0 0 100%;
-      width: 100%;
-      justify-content: flex-start;
-      padding-top: 4px;
-      border-top: 1px solid rgba(255,255,255,0.14);
-    }
-    .nav-tab { padding: 6px 10px; font-size: 12px; }
-  }
-
-  /* ==================== MAIN LAYOUT & CARDS ==================== */
-  .main-wrap {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 14px 12px 48px;
-  }
+  /* Cards & Common */
   .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 16px;
-    margin-bottom: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   }
-  .section-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--border);
+  .card-title {
+    font-size: 14px; font-weight: 700; color: var(--green-dark);
+    margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .section-title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--g-dark);
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 8px; text-align: center;
   }
-  .section-sub {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-box .val { font-size: 17px; font-weight: 800; color: var(--green-dark); margin-top: 2px; }
 
-  /* Buttons */
+  label.fld-lbl { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  input, select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 14px; font-family: inherit; background: #fff; color: var(--text); outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green-main); box-shadow: 0 0 0 2px rgba(22,101,52,0.12); }
+
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 9px 14px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 13px;
-    transition: opacity .15s, background .15s;
-    white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
   }
   .btn:active { transform: scale(0.98); }
-  .btn-primary { background: var(--g-mid); color: #fff; }
-  .btn-primary:hover { background: var(--g-dark); }
-  .btn-soft { background: var(--g-soft); color: var(--g-dark); border: 1px solid var(--g-soft-2); }
-  .btn-soft:hover { background: var(--g-soft-2); }
-  .btn-amber { background: #f59e0b; color: #fff; }
-  .btn-amber:hover { background: #d97706; }
+  .btn-primary { background: var(--green-main); color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-red { background: #fee2e2; color: var(--red); }
   .btn-wa { background: #16a34a; color: #fff; }
-  .btn-wa:hover { background: #15803d; }
-  .btn-pdf { background: #e11d48; color: #fff; }
-  .btn-pdf:hover { background: #be123c; }
-  .btn-gray { background: #edf2ef; color: var(--text); }
-  .btn-gray:hover { background: #dfe8e2; }
-  .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-block { width: 100%; }
 
-  /* Pill Badges */
+  /* Searchable Party Dropdown */
+  .party-search-wrap { position: relative; }
+  .party-dropdown {
+    display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 35;
+    background: #fff; border: 1px solid #94a3b8; border-radius: 10px;
+    max-height: 240px; overflow-y: auto; box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+    margin-top: 4px;
+  }
+  .party-dropdown.open { display: block; }
+  .party-opt {
+    padding: 9px 11px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+  }
+  .party-opt:hover, .party-opt:active { background: var(--green-soft); }
+  .party-opt .p-name { font-weight: 700; font-size: 13px; }
+  .party-opt .p-meta { font-size: 11px; color: var(--muted); }
+  .party-opt.other-opt { background: #eff6ff; color: var(--blue); font-weight: 700; }
+
+  /* Diary Item Row */
+  .item-card {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--green-main);
+    border-radius: 10px; padding: 9px; margin-bottom: 9px;
+  }
+  .item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .item-sr { font-size: 12px; font-weight: 800; color: var(--green-dark); background: var(--green-soft); padding: 2px 8px; border-radius: 99px; }
+  .item-del { background: #fee2e2; color: var(--red); border: none; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .item-grid-name { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .item-grid-num { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+  .item-grid-rate { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; align-items: end; }
+  .item-card input { padding: 7px 7px; font-size: 13px; }
+  .net-rate-input { background: #fefce8 !important; border-color: #eab308 !important; font-weight: 700; color: #854d0e !important; }
+  .amt-box {
+    background: var(--green-dark); color: #fff; border-radius: 8px; padding: 7px 8px;
+    text-align: right; font-weight: 800; font-size: 14px;
+  }
+
+  /* Order Summary Strip */
+  .total-bar {
+    background: linear-gradient(135deg, #064e3b, #14532d); color: #fff;
+    border-radius: 12px; padding: 11px 14px; display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px;
+  }
+  .total-bar .big { font-size: 20px; font-weight: 900; }
+
+  /* Saved Order Cards */
+  .order-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px; margin-bottom: 9px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .order-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 99px;
+  }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-slate { background: #f1f5f9; color: #334155; }
+  .order-items-mini {
+    margin: 7px 0; padding: 7px 9px; background: #f8fafc; border-radius: 8px;
+    font-size: 12px; color: #334155; line-height: 1.5;
+  }
+  .order-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* Filter Pills */
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
-    border-radius: 99px;
-    font-size: 11px;
-    font-weight: 700;
+    padding: 6px 11px; border-radius: 99px; border: 1px solid #cbd5e1;
+    background: #fff; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer;
   }
-  .pill-green { background: var(--g-soft); color: var(--g-dark); border: 1px solid var(--g-soft-2); }
-  .pill-solid { background: var(--g-mid); color: #fff; }
-  .pill-amber { background: var(--amber-bg); color: #92400e; border: 1px solid #fde68a; }
-  .pill-red { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+  .pill.active { background: var(--green-main); color: #fff; border-color: var(--green-main); }
 
-  /* Grid Helpers */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  @media (max-width: 960px) {
-    .grid-5 { grid-template-columns: repeat(2, 1fr); }
-    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: #fff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
   }
-  @media (max-width: 680px) {
-    .grid-3, .grid-2 { grid-template-columns: 1fr; }
-    .card { padding: 13px; }
+  .nav-item {
+    border: none; background: transparent; padding: 8px 4px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
   }
+  .nav-item .ico { font-size: 18px; line-height: 1; }
+  .nav-item.active { color: var(--green-main); background: #f0fdf4; border-top: 2px solid var(--green-main); }
 
-  label.field-lbl {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #365042;
-    margin-bottom: 4px;
-  }
-
-  /* ==================== DASHBOARD KPI ==================== */
-  .kpi-card {
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 13px;
-    background: #f9fcf9;
-  }
-  .kpi-card.hero {
-    background: linear-gradient(135deg, var(--g-dark), var(--g-light));
-    color: #fff;
-    border-color: transparent;
-  }
-  .kpi-card.amber { background: #fffbeb; border-color: #fde68a; }
-  .kpi-lbl { font-size: 11.5px; font-weight: 700; opacity: 0.85; }
-  .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.2; word-break: break-word; }
-  .kpi-sub { font-size: 11px; margin-top: 4px; opacity: 0.82; }
-
-  .scope-toggle {
-    display: inline-flex;
-    background: var(--g-soft);
-    border: 1px solid var(--g-soft-2);
-    border-radius: 10px;
-    padding: 3px;
-    gap: 3px;
-  }
-  .scope-btn {
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--g-dark);
-  }
-  .scope-btn.active { background: var(--g-mid); color: #fff; }
-
-  /* Tables */
-  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-  table.clean-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
-  table.clean-table th {
-    background: var(--g-soft);
-    color: var(--g-dark);
-    font-weight: 800;
-    text-align: left;
-    padding: 9px 10px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  table.clean-table td {
-    padding: 9px 10px;
-    border-bottom: 1px solid #eef4f0;
-  }
-  table.clean-table tr:last-child td { border-bottom: none; }
-  .text-right { text-align: right !important; }
-  .text-center { text-align: center !important; }
-
-  /* ==================== PARTY SEARCHABLE DROPDOWN ==================== */
-  .party-dd-wrap { position: relative; margin-bottom: 12px; }
-  .party-dd-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 11px 13px;
-    border: 1.5px solid #c2d8cb;
-    border-radius: 12px;
-    background: #f8fbf9;
-    text-align: left;
-    color: var(--g-dark);
-    font-weight: 800;
-    font-size: 14px;
-  }
-  .party-dd-btn:hover { background: var(--g-soft); }
-  .party-dd-menu {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 6px);
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    box-shadow: 0 14px 36px rgba(10, 42, 26, 0.22);
-    z-index: 70;
-    overflow: hidden;
-  }
-  .party-dd-search-box {
-    padding: 10px;
-    background: #f8fbf9;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .party-dd-list { max-height: 270px; overflow-y: auto; }
-  .party-dd-opt {
-    width: 100%;
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid #eef4f0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .party-dd-opt:hover { background: var(--g-soft); }
-
-  /* ==================== ORDER ITEMS (DESKTOP TABLE + MOBILE CARDS) ==================== */
-  .items-head {
-    display: grid;
-    grid-template-columns: 2.3fr 1fr 0.75fr 0.8fr 0.9fr 0.85fr 0.85fr 1fr 1.1fr 38px;
-    gap: 7px;
-    padding: 9px 10px;
-    background: var(--g-soft);
-    border: 1px solid var(--border);
-    border-radius: 12px 12px 0 0;
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--g-dark);
-    align-items: center;
-  }
-  .items-list {
-    border: 1px solid var(--border);
-    border-top: none;
-    border-radius: 0 0 12px 12px;
-    background: #fff;
-  }
-  .item-row {
-    display: grid;
-    grid-template-columns: 2.3fr 1fr 0.75fr 0.8fr 0.9fr 0.85fr 0.85fr 1fr 1.1fr 38px;
-    gap: 7px;
-    padding: 8px 10px;
-    border-bottom: 1px solid #eef4f0;
-    align-items: center;
-  }
-  .item-row:last-child { border-bottom: none; }
-  .item-row input { padding: 7px 8px; font-size: 12.5px; border-radius: 8px; }
-  .item-row .mob-lbl { display: none; font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
-  .inp-netrate {
-    border: 1.5px solid #96c7ac !important;
-    background: #f2faf5 !important;
-    font-weight: 800;
-    color: var(--g-dark) !important;
-  }
-  .inp-free { background: #f2faf5 !important; border-color: #bfe0cd !important; }
-  .row-amt {
-    font-weight: 800;
-    font-size: 13.5px;
-    color: var(--g-mid);
-    text-align: right;
-    white-space: nowrap;
-  }
-  .row-del-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--danger-bg);
-    color: var(--danger);
-    border: 1px solid #fecaca;
-    font-size: 16px;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  @media (max-width: 960px) {
-    .items-head { display: none; }
-    .items-list { border: none; background: transparent; display: flex; flex-direction: column; gap: 10px; }
-    .item-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      background: #f9fcf9;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-    }
-    .item-row .mob-lbl { display: block; }
-    .col-item { grid-column: span 5; }
-    .col-del { grid-column: span 1; display: flex; justify-content: flex-end; align-items: flex-end; }
-    .col-pack { grid-column: span 2; }
-    .col-qty { grid-column: span 2; }
-    .col-free { grid-column: span 2; }
-    .col-mrp { grid-column: span 2; }
-    .col-margin { grid-column: span 2; }
-    .col-scheme { grid-column: span 2; }
-    .col-net { grid-column: span 3; }
-    .col-amt { grid-column: span 3; text-align: right; }
-  }
-
-  .grand-bar {
-    margin-top: 14px;
-    padding: 13px 16px;
-    border-radius: 13px;
-    background: var(--g-soft);
-    border: 1px solid var(--g-soft-2);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .grand-total-val { font-size: 24px; font-weight: 800; color: var(--g-dark); }
-  .formula-note {
-    margin-top: 10px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: #f8fbf9;
-    border: 1px solid var(--border);
-    font-size: 11.5px;
-    color: #3f584b;
-  }
-  .action-grid {
-    margin-top: 14px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 9px;
-  }
-  @media (max-width: 720px) {
-    .action-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ==================== PARTY & ORDER CARDS ==================== */
-  .party-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-top: 12px; }
-  @media (max-width: 960px) { .party-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 620px) { .party-grid { grid-template-columns: 1fr; } }
-  .party-card, .order-card {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 13px;
-  }
-  .order-card.selected { border-color: var(--g-mid); background: #f4fbf6; }
-  .chk-box { width: 18px; height: 18px; accent-color: var(--g-mid); cursor: pointer; flex-shrink: 0; }
-
-  .bulk-bar {
-    margin-top: 12px;
-    padding: 12px 14px;
-    border-radius: 13px;
-    background: var(--g-soft);
-    border: 1px solid var(--g-soft-2);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  /* ==================== MODALS & TOASTS ==================== */
+  /* Modals */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(10, 30, 20, 0.56);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    overflow-y: auto;
+    display: none; position: fixed; inset: 0; z-index: 80;
+    background: rgba(15,23,42,0.6); align-items: center; justify-content: center; padding: 14px;
   }
+  .modal-backdrop.open { display: flex; }
   .modal-box {
-    background: #fff;
-    width: 100%;
-    max-width: 440px;
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
-    max-height: 92vh;
-    overflow-y: auto;
+    background: #fff; width: 100%; max-width: 440px; border-radius: 14px;
+    padding: 16px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
   }
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--g-dark); }
-  .modal-close { font-size: 22px; color: var(--muted); padding: 0 6px; font-weight: 700; }
+  .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-hdr h3 { margin: 0; font-size: 16px; color: var(--green-dark); }
+  .close-x { background: #f1f5f9; border: none; border-radius: 8px; width: 30px; height: 30px; font-size: 16px; cursor: pointer; }
 
-  #toast {
-    position: fixed;
-    top: 14px;
-    right: 14px;
-    left: 14px;
-    max-width: 420px;
-    margin-left: auto;
-    z-index: 140;
-    background: #0b3b25;
-    color: #fff;
-    padding: 11px 14px;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 13px;
-    font-weight: 600;
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; z-index: 120; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; max-width: 92vw; text-align: center;
   }
-  #exitToast {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 150;
-    background: rgba(17, 24, 39, 0.95);
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 99px;
-    font-size: 12.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+  .toast.show { opacity: 1; }
+
+  .info-banner {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+    border-radius: 9px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px;
+  }
+  .warn-banner {
+    background: #fef3c7; border: 1px solid #fde68a; color: #92400e;
+    border-radius: 9px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px;
+  }
+
+  /* Print Single Slip */
+  #printArea { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 10px; background: #fff; }
   }
 </style>
 </head>
 <body>
 
-<!-- ==================== TOASTS ==================== -->
-<div id="toast" class="hidden">
-  <span id="toastIcon">✅</span>
-  <span id="toastMsg"></span>
-</div>
-<div id="exitToast" class="hidden">ऐप बंद करने के लिए 2 सेकंड में एक बार फिर बैक दबाएं</div>
-
-<!-- ==================== SINGLE UNIFIED GREEN HEADER ==================== -->
+<!-- Top Single Green Header -->
 <header class="app-header">
-  <div class="header-inner">
-
-    <!-- Left: Custom Company Switcher Dropdown -->
-    <div class="company-wrap" id="companyWrap">
-      <button type="button" class="company-btn" id="companyBtn" aria-expanded="false">
-        <span class="company-avatar" id="companyAvatar">GA</span>
-        <span class="company-name-txt" id="companyNameLabel">GAUTAM AGENCIES</span>
-        <span class="company-arrow" id="companyArrow">▾</span>
-      </button>
-
-      <div class="dropdown-panel hidden" id="companyMenu">
-        <div class="dropdown-head">🏢 कंपनी / फर्म चुनें</div>
-        <div class="dropdown-list" id="companyList"></div>
-        <div class="dropdown-add-box">
-          <input type="text" id="newCompanyInput" placeholder="नई कंपनी / फर्म का नाम...">
-          <button type="button" id="addCompanyBtn">＋ नई कंपनी / फर्म जोड़ें</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Center: 5 Navigation Tabs (NO Numbering) -->
-    <nav class="nav-tabs" id="mainNav" aria-label="Main Navigation">
-      <button type="button" class="nav-tab active" data-tab="dashboard">📊 डैशबोर्ड</button>
-      <button type="button" class="nav-tab" data-tab="diary">📝 ऑर्डर डायरी</button>
-      <button type="button" class="nav-tab" data-tab="parties">👥 पार्टी मैनेजमेंट</button>
-      <button type="button" class="nav-tab" data-tab="drafts">🗂️ ड्राफ्ट <span class="tab-badge" id="badgeDrafts">0</span></button>
-      <button type="button" class="nav-tab" data-tab="saved">✅ सेव ऑर्डर <span class="tab-badge" id="badgeSaved">0</span></button>
-    </nav>
-
-    <!-- Right: Staff Login + Settings -->
-    <div class="header-right">
-      <button type="button" class="staff-btn" id="staffBtn">
-        <span>👤</span>
-        <span class="staff-lbl" id="staffLabel">लॉगिन</span>
-      </button>
-      <button type="button" class="icon-btn" id="settingsBtn" title="सेटिंग्स">⚙️</button>
-    </div>
-
+  <div class="firm-wrap">
+    <select id="firmSelect" class="firm-select" title="फर्म चुनें"></select>
+    <button class="hdr-btn" onclick="openFirmModal()" title="नई फर्म जोड़ें">＋</button>
   </div>
+  <button class="hdr-btn staff-pill" onclick="openStaffModal(false)" id="staffPillBtn" title="सेल्समैन बदलें">👤 स्टाफ</button>
+  <button class="hdr-btn" onclick="syncAllWithCloud(true)" id="syncBtn" title="Google Sheet सिंक करें">
+    <span class="sync-dot" id="syncDot"></span> 🔄
+  </button>
+  <button class="hdr-btn" onclick="openSettingsModal()" title="सेटिंग्स">⚙️</button>
 </header>
 
-<!-- ==================== MAIN CONTENT ==================== -->
-<main class="main-wrap">
+<main class="container">
 
   <!-- ==================== TAB 1: DASHBOARD ==================== -->
-  <section id="tab-dashboard" class="tab-view">
+  <section id="tab-dashboard" class="tab-view active">
+    <div id="pendingAlertBanner" class="warn-banner" style="display:none;">
+      ⚠️ <strong id="pendingCountTxt">0</strong> ऑर्डर अभी ऑफलाइन पेंडिंग हैं।
+      <button class="btn btn-amber btn-sm" style="margin-left:6px;" onclick="syncAllWithCloud(true)">अभी सिंक करें</button>
+    </div>
+
     <div class="card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">📊 डैशबोर्ड</h2>
-          <p class="section-sub">आज के बिल, कुल सेल और Google Sheet सिंक की लाइव स्थिति</p>
+      <div class="card-title">
+        <span>📊 पिछले 2 दिन का लाइव सारांश</span>
+        <span class="badge badge-green" id="dashSyncStatus">Cloud 2-Way</span>
+      </div>
+      <div class="pill-row">
+        <button class="pill active" id="dashScopeAll" onclick="setDashScope('all')">सभी स्टाफ के ऑर्डर</button>
+        <button class="pill" id="dashScopeMine" onclick="setDashScope('mine')">सिर्फ मेरे ऑर्डर</button>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="lbl">आज के ऑर्डर</div>
+          <div class="val" id="statTodayCount">0</div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <div class="scope-toggle">
-            <button type="button" class="scope-btn active" id="scopeAllBtn">सभी कंपनियाँ</button>
-            <button type="button" class="scope-btn" id="scopeActiveBtn">केवल वर्तमान कंपनी</button>
-          </div>
-          <button type="button" class="btn btn-primary" id="dashNewOrderBtn">＋ नया ऑर्डर लिखें</button>
+        <div class="stat-box">
+          <div class="lbl">आज का अमाउंट</div>
+          <div class="val" id="statTodayAmt">₹0</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">कुल (2 दिन)</div>
+          <div class="val" id="statTwoDayCount">0</div>
         </div>
       </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="startNewOrder()">📝 नया ऑर्डर लिखें</button>
+        <button class="btn btn-blue" onclick="syncAllWithCloud(true)">🔄 क्लाउड से सिंक करें</button>
+      </div>
+    </div>
 
-      <div class="grid-5">
-        <div class="kpi-card hero">
-          <div class="kpi-lbl">आज के कुल बिल</div>
-          <div class="kpi-val" id="kpiTodayBills">0</div>
-          <div class="kpi-sub" id="kpiTodayDate">आज</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-lbl">आज की कुल सेल ₹</div>
-          <div class="kpi-val" style="color:var(--g-mid);" id="kpiTodaySale">₹0.00</div>
-          <div class="kpi-sub">नेट अमाउंट</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-lbl">आज के कुल आइटम / Qty</div>
-          <div class="kpi-val" id="kpiTodayQty">0 / 0</div>
-          <div class="kpi-sub" id="kpiTodayFree">आइटम / क्वांटिटी</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-lbl">सेव ऑर्डर (पिछले 2 दिन)</div>
-          <div class="kpi-val" id="kpiSavedCount">0</div>
-          <div class="kpi-sub" id="kpiSavedAmt">₹0.00</div>
-        </div>
-        <div class="kpi-card amber">
-          <div class="kpi-lbl" style="color:#92400e;">पेंडिंग क्लाउड सिंक</div>
-          <div class="kpi-val" style="color:#b45309;" id="kpiPendingSync">0</div>
-          <button type="button" id="dashSyncNowBtn" class="hidden" style="margin-top:4px;font-size:11.5px;font-weight:800;color:var(--g-dark);text-decoration:underline;padding:0;">☁️ अभी सिंक करें</button>
-        </div>
+    <div class="card">
+      <div class="card-title">
+        <span>🕒 ताज़ा ऑर्डर (सभी फोन से लाइव)</span>
+        <button class="btn btn-secondary btn-sm" onclick="switchTab('orders')">सभी देखें →</button>
       </div>
+      <div id="dashRecentList"></div>
+    </div>
 
-      <div style="margin-top:18px;">
-        <h3 style="margin:0 0 8px;font-size:14px;font-weight:800;color:var(--g-dark);">🏢 कंपनी-वाइज सेल्स समरी</h3>
-        <div class="table-wrap">
-          <table class="clean-table">
-            <thead>
-              <tr>
-                <th>कंपनी का नाम</th>
-                <th class="text-center">आज के बिल</th>
-                <th class="text-right">आज की सेल</th>
-                <th class="text-center">कुल बिल</th>
-                <th class="text-right">कुल सेल</th>
-              </tr>
-            </thead>
-            <tbody id="dashCompanyTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div style="margin-top:18px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <h3 style="margin:0;font-size:14px;font-weight:800;color:var(--g-dark);">🕒 आज के हालिया ऑर्डर</h3>
-          <button type="button" id="dashAllSavedBtn" style="font-size:12px;font-weight:700;color:var(--g-mid);">सभी सेव ऑर्डर देखें →</button>
-        </div>
-        <div id="dashRecentList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
+    <div class="info-banner">
+      ℹ️ <strong>ऑटो 2-दिन स्टोरेज नियम:</strong> इस फोन में केवल आज + पिछले 2 दिन के सिंक किए ऑर्डर रहते हैं ताकि फोन की मेमोरी कभी न भरे। सारा रिकॉर्ड हमेशा के लिए Google Sheet में सुरक्षित रहता है और किसी भी दूसरे फोन में खोलने पर पिछले 2 दिन के ऑर्डर अपने-आप आ जाते हैं।
     </div>
   </section>
 
   <!-- ==================== TAB 2: ORDER DIARY ==================== -->
-  <section id="tab-diary" class="tab-view hidden">
+  <section id="tab-order" class="tab-view">
+    <div id="editModeBanner" class="warn-banner" style="display:none;">
+      ✏️ आप पुराना ऑर्डर एडिट कर रहे हैं (<strong id="editOrderIdTxt"></strong>)।
+      <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="cancelEditOrder()">रद्द करें</button>
+    </div>
+
     <div class="card">
-      <div class="section-head">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-          <h2 class="section-title">📝 ऑर्डर डायरी</h2>
-          <span class="pill pill-solid" id="diaryCompanyPill">🏢 GAUTAM AGENCIES</span>
-          <span class="pill pill-amber hidden" id="diaryEditPill">एडिट मोड</span>
-          <span class="pill pill-green hidden" id="diaryAutoDraftPill">ऑटो-ड्राफ्ट सेव</span>
-        </div>
+      <div class="card-title">
+        <span>📒 ऑर्डर डायरी</span>
+        <span class="badge badge-blue" id="draftBadge">Auto-Draft ON</span>
       </div>
 
-      <!-- Custom Searchable Party Dropdown -->
-      <div class="party-dd-wrap" id="partyDdWrap">
-        <label class="field-lbl">पार्टी चुनें</label>
-        <button type="button" class="party-dd-btn" id="partyDdBtn" aria-expanded="false">
-          <span id="partyDdLabel">पार्टी चुनें ▾</span>
-          <span id="partyDdArrow">▾</span>
-        </button>
-
-        <div class="party-dd-menu hidden" id="partyDdMenu">
-          <div class="party-dd-search-box">
-            <input type="text" id="partyDdSearch" placeholder="🔍 नाम, स्टेशन/लोकेशन, मोबाइल या कोड से खोजें...">
-            <button type="button" class="btn btn-primary btn-sm" id="otherPartyBtn" style="width:100%;">＋ नई पार्टी / Other Party</button>
-          </div>
-          <div class="party-dd-list" id="partyDdList"></div>
-        </div>
-      </div>
-
-      <!-- Party Info Inputs -->
-      <div class="grid-3">
+      <div class="grid-2" style="margin-bottom:8px;">
         <div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
-            <label class="field-lbl" style="margin:0;">पार्टी का नाम *</label>
-            <span id="diaryBalancePill" class="pill hidden"></span>
-          </div>
-          <input type="text" id="inpPartyName" placeholder="पार्टी का पूरा नाम">
+          <label class="fld-lbl">तारीख (Date)</label>
+          <input type="date" id="orderDate" onchange="saveDraft()">
         </div>
         <div>
-          <label class="field-lbl">मोबाइल नंबर</label>
-          <input type="tel" id="inpPartyMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-        </div>
-        <div>
-          <label class="field-lbl">लोकेशन / स्टेशन</label>
-          <input type="text" id="inpPartyLocation" placeholder="शहर / एरिया / रूट">
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-top:10px;">
-        <div>
-          <label class="field-lbl">पेमेंट मोड</label>
-          <select id="inpPaymentMode">
-            <option value="Credit">Credit (उधार)</option>
-            <option value="Cash">Cash (नकद)</option>
-            <option value="UPI">UPI</option>
-            <option value="Online">Online</option>
+          <label class="fld-lbl">पेमेंट मोड</label>
+          <select id="paymentMode" onchange="saveDraft()">
+            <option value="Credit">उधार (Credit)</option>
+            <option value="Cash">नकद (Cash)</option>
+            <option value="UPI">UPI / Online</option>
+            <option value="Cheque">Cheque</option>
           </select>
         </div>
-        <div>
-          <label class="field-lbl">रिमार्क / डिलीवरी नोट</label>
-          <input type="text" id="inpRemark" placeholder="जैसे: कल सुबह डिलीवरी, ट्रांसपोर्ट नाम आदि...">
+      </div>
+
+      <!-- Party Searchable Selector -->
+      <div class="party-search-wrap" style="margin-bottom:8px;">
+        <label class="fld-lbl">पार्टी चुनें (नाम, शहर या मोबाइल से खोजें)</label>
+        <input type="text" id="partySearchInput" placeholder="पार्टी का नाम लिखें या लिस्ट से चुनें..." autocomplete="off"
+               onfocus="openPartyDropdown()" oninput="renderPartyDropdown()">
+        <div id="partyDropdown" class="party-dropdown"></div>
+      </div>
+
+      <!-- Selected Party Info or Other Party Fields -->
+      <div id="selectedPartyBox" style="display:none; background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:8px 10px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:800; color:#14532d;" id="selPartyName"></div>
+            <div style="font-size:12px; color:#334155;" id="selPartyMeta"></div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="clearSelectedParty()">बदलें</button>
         </div>
       </div>
 
-      <!-- Order Items Table / Mobile Cards -->
-      <div style="margin-top:16px;">
-        <div class="items-head">
-          <div>आइटम / Particular</div>
-          <div>ग्राम / पैक</div>
-          <div>Qty</div>
-          <div>Free (+स्कीम)</div>
-          <div>MRP ₹</div>
-          <div>मार्जिन %</div>
-          <div>स्कीम %</div>
-          <div>नेट रेट ₹ ✎</div>
-          <div class="text-right">नेट अमाउंट ₹</div>
-          <div class="text-center">×</div>
+      <div id="otherPartyBox" style="display:none; background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px; margin-bottom:8px;">
+        <div style="font-size:12px; font-weight:800; color:#1e40af; margin-bottom:6px;">➕ अन्य नई पार्टी (Other Party Details)</div>
+        <div style="margin-bottom:6px;">
+          <label class="fld-lbl">पार्टी का नाम *</label>
+          <input type="text" id="otherName" placeholder="दुकान / पार्टी का नाम" oninput="saveDraft()">
         </div>
-        <div class="items-list" id="itemsContainer"></div>
-
-        <div style="margin-top:10px;">
-          <button type="button" class="btn btn-soft" id="addRowBtn">＋ आइटम जोड़ें</button>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div>
+            <label class="fld-lbl">लोकेशन / रूट</label>
+            <input type="text" id="otherLocation" placeholder="शहर / गाँव / रूट" oninput="saveDraft()">
+          </div>
+          <div>
+            <label class="fld-lbl">मोबाइल नंबर</label>
+            <input type="tel" id="otherMobile" placeholder="10 अंक" maxlength="12" oninput="saveDraft()">
+          </div>
         </div>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#1e3a8a;">
+          <input type="checkbox" id="saveOtherToList" checked style="width:auto;"> इस पार्टी को पार्टी लिस्ट में भी सेव करें
+        </label>
       </div>
 
-      <!-- Live Grand Total Bar -->
-      <div class="grand-bar">
-        <div style="display:flex;flex-wrap:wrap;gap:14px;font-weight:700;font-size:13px;color:var(--g-dark);">
-          <span>कुल आइटम: <b id="sumItems">0</b></span>
-          <span>कुल Qty: <b id="sumQty">0</b> <span id="sumFree" style="color:var(--g-mid);"></span></span>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px;color:var(--muted);font-weight:700;">कुल ऑर्डर अमाउंट</div>
-          <div class="grand-total-val" id="sumTotal">₹0.00</div>
-        </div>
+      <div>
+        <label class="fld-lbl">रिमार्क / नोट (वैकल्पिक)</label>
+        <input type="text" id="orderRemark" placeholder="जैसे: कल सुबह गाड़ी में भेजना है" oninput="saveDraft()">
       </div>
+    </div>
 
-      <div class="formula-note">
-        <b>हिसाब:</b> मार्जिन भाग में [MRP ÷ (1 + मार्जिन%/100)], फिर स्कीम % फ्लैट कटौती = नेट रेट। चाहें तो सीधा नेट रेट ₹ भी लिख सकते हैं।
+    <!-- Items Section -->
+    <div class="card">
+      <div class="card-title">
+        <span>📦 आइटम एंट्री (MRP ÷ (1 + Margin%) − Scheme%)</span>
+        <button class="btn btn-primary btn-sm" onclick="addItemRow()">＋ आइटम जोड़ें</button>
       </div>
+      <datalist id="itemHistoryList"></datalist>
+      <div id="itemsContainer"></div>
+      <button class="btn btn-secondary btn-block" onclick="addItemRow()" style="margin-top:4px;">＋ एक और आइटम लाइन जोड़ें</button>
+    </div>
 
-      <!-- Action Buttons (Single Party WhatsApp ONLY here) -->
-      <div class="action-grid">
-        <button type="button" class="btn btn-primary" id="saveOrderBtn">✅ ऑर्डर सेव करें</button>
-        <button type="button" class="btn btn-amber" id="saveDraftBtn">🗂️ ड्राफ्ट सेव करें</button>
-        <button type="button" class="btn btn-wa" id="waSingleBtn">💬 WhatsApp पार्टी</button>
-        <button type="button" class="btn btn-gray" id="clearDiaryBtn">🔄 नई एंट्री / साफ करें</button>
+    <!-- Grand Total & Save -->
+    <div class="total-bar">
+      <div>
+        <div style="font-size:11px; opacity:0.85;">कुल आइटम: <strong id="formItemCount">0</strong> | कुल Qty: <strong id="formTotalQty">0</strong></div>
+        <div style="font-size:11px; opacity:0.85;" id="formSalesmanPreview">सेल्समैन: -</div>
       </div>
+      <div class="big" id="formGrandTotal">₹0.00</div>
+    </div>
+
+    <div class="grid-2">
+      <button class="btn btn-primary" onclick="saveOrder(false)">💾 ऑर्डर सेव करें</button>
+      <button class="btn btn-wa" onclick="saveOrder(true)">📲 सेव + WhatsApp</button>
     </div>
   </section>
 
   <!-- ==================== TAB 3: PARTY MANAGEMENT ==================== -->
-  <section id="tab-parties" class="tab-view hidden">
+  <section id="tab-parties" class="tab-view">
     <div class="card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">👥 पार्टी मैनेजमेंट</h2>
-          <p class="section-sub">Ledger Master _ Report.xls (.xlsx / .csv) बिना एडिट किए सीधे अपलोड करें</p>
-        </div>
-        <button type="button" class="btn btn-soft btn-sm" id="sampleCsvBtn">⬇ सैंपल CSV डाउनलोड</button>
+      <div class="card-title">
+        <span>📤 Excel / Ledger Master अपलोड करें</span>
+        <span class="badge badge-blue" id="partyCountBadge">0 पार्टी</span>
       </div>
+      <div class="info-banner" style="margin-bottom:8px;">
+        Tally / Marg की <strong>Ledger Master _ Report.xls</strong> या कोई भी Excel/CSV फाइल चुनें—डमी मोबाइल नंबर और Cash/Bank/GST जैसे गैर-पार्टी लेजर अपने-आप हट जाएंगे।
+      </div>
+      <input type="file" id="partyFileInput" accept=".xls,.xlsx,.csv" onchange="handlePartyFileUpload(event)" style="margin-bottom:8px;">
+      <div class="grid-2">
+        <button class="btn btn-primary btn-sm" onclick="openAddPartyModal()">＋ नई पार्टी जोड़ें</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPartiesExcel()">⬇️ पार्टी लिस्ट Excel</button>
+      </div>
+    </div>
 
-      <!-- Smart Excel/CSV Upload -->
-      <div style="background:#f8fbf9;border:1px solid var(--border);border-radius:12px;padding:12px;">
-        <div class="grid-3" style="align-items:end;">
-          <div style="grid-column: span 2;">
-            <label class="field-lbl">Excel (.xls, .xlsx) या CSV फाइल चुनें</label>
-            <input type="file" id="partyFileInput" accept=".xls,.xlsx,.csv" style="padding:7px;">
-          </div>
-          <div>
-            <button type="button" class="btn btn-primary" id="uploadPartyBtn" style="width:100%;">📤 पार्टी लिस्ट अपलोड करें</button>
-          </div>
-        </div>
-        <label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--g-dark);">
-          <input type="checkbox" id="smartFilterChk" class="chk-box" checked>
-          <span>सिर्फ मार्केट पार्टियां ही उठाएं (बैंक, GST, खर्च, लोन हटाएं)</span>
-        </label>
+    <div class="card">
+      <div class="card-title">
+        <span>🏪 सेव की गई पार्टियाँ</span>
       </div>
-
-      <!-- Manual Add Party -->
-      <div class="grid-5" style="margin-top:14px;align-items:end;">
-        <div>
-          <label class="field-lbl">पार्टी का नाम *</label>
-          <input type="text" id="newPartyName" placeholder="Sharma Kirana Store">
-        </div>
-        <div>
-          <label class="field-lbl">मोबाइल नंबर</label>
-          <input type="tel" id="newPartyMobile" inputmode="numeric" maxlength="10" placeholder="9876543210">
-        </div>
-        <div>
-          <label class="field-lbl">स्टेशन / लोकेशन</label>
-          <input type="text" id="newPartyLocation" placeholder="शहर / एरिया">
-        </div>
-        <div>
-          <label class="field-lbl">बैलेंस (वैकल्पिक)</label>
-          <input type="text" id="newPartyBalance" placeholder="जैसे: 4500 Dr">
-        </div>
-        <div>
-          <button type="button" class="btn btn-primary" id="addPartyBtn" style="width:100%;">＋ पार्टी जोड़ें</button>
-        </div>
-      </div>
-
-      <!-- Search + Station Filter -->
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:16px;">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:240px;">
-          <input type="text" id="partySearchInput" placeholder="🔍 नाम, स्टेशन, मोबाइल या कोड से खोजें..." style="flex:1;min-width:190px;max-width:320px;">
-          <select id="partyStationFilter" style="width:auto;min-width:170px;max-width:220px;">
-            <option value="">सभी स्टेशन / एरिया</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="pill pill-green" id="partyCountPill">0 पार्टियां</span>
-          <button type="button" class="btn btn-danger-soft btn-sm" id="clearPartiesBtn">🗑️ सभी साफ करें</button>
-        </div>
-      </div>
-
-      <div class="party-grid" id="partyCardsGrid"></div>
-      <div id="partyLoadMoreWrap" class="hidden" style="text-align:center;margin-top:14px;">
-        <button type="button" class="btn btn-soft" id="partyLoadMoreBtn">और पार्टियां दिखाएं</button>
-      </div>
+      <input type="text" id="partyManageSearch" placeholder="पार्टी का नाम, रूट या मोबाइल खोजें..." oninput="renderPartyManageList()" style="margin-bottom:8px;">
+      <div id="partyManageList"></div>
     </div>
   </section>
 
-  <!-- ==================== TAB 4: DRAFTS ==================== -->
-  <section id="tab-drafts" class="tab-view hidden">
+  <!-- ==================== TAB 4: SAVED ORDERS (2-DAY CLOUD) ==================== -->
+  <section id="tab-orders" class="tab-view">
     <div class="card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">🗂️ ड्राफ्ट</h2>
-          <p class="section-sub">अधूरे ऑर्डर जिन्हें आप बाद में खोलकर पूरा कर सकते हैं</p>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="draftNewBtn">＋ नया ऑर्डर</button>
+      <div class="card-title">
+        <span>📋 ऑर्डर लिस्ट (पिछले 2 दिन · सभी फोन सिंक)</span>
+        <button class="btn btn-blue btn-sm" onclick="syncAllWithCloud(true)">🔄 सिंक</button>
       </div>
-      <div id="draftsList" class="grid-2"></div>
+      <div class="pill-row">
+        <button class="pill active" id="ordScopeAll" onclick="setOrderScope('all')">सभी स्टाफ</button>
+        <button class="pill" id="ordScopeMine" onclick="setOrderScope('mine')">सिर्फ मेरे ऑर्डर</button>
+        <button class="pill" id="ordScopePending" onclick="setOrderScope('pending')">ऑफलाइन पेंडिंग</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="orderSearchInput" placeholder="पार्टी, सेल्समैन, बिल नं..." oninput="renderOrdersList()">
+        <input type="date" id="orderFilterDate" onchange="renderOrdersList()">
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="clearOrderFilters()">फ़िल्टर हटाएँ</button>
+        <button class="btn btn-primary btn-sm" onclick="exportOrdersExcel()">📊 Excel रिपोर्ट</button>
+        <button class="btn btn-wa btn-sm" onclick="shareDailySummaryWA()">📲 आज की रिपोर्ट WA</button>
+      </div>
     </div>
-  </section>
 
-  <!-- ==================== TAB 5: SAVED ORDERS ==================== -->
-  <section id="tab-saved" class="tab-view hidden">
-    <div class="card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">✅ सेव ऑर्डर</h2>
-          <p class="section-sub">फोन में पिछले 2 दिन के सिंक ऑर्डर अपने-आप रहते हैं; पूरा डेटा Google Sheet पर सुरक्षित है।</p>
-        </div>
-      </div>
-
-      <!-- ONLY Date Filter & Party Filter -->
-      <div class="grid-2" style="background:#f8fbf9;border:1px solid var(--border);border-radius:12px;padding:12px;align-items:end;">
-        <div>
-          <label class="field-lbl">तारीख चुनें</label>
-          <div style="display:flex;gap:6px;">
-            <input type="date" id="savedDateFilter" style="flex:1;">
-            <button type="button" class="btn btn-gray btn-sm" id="savedAllDatesBtn">सभी तारीख</button>
-          </div>
-        </div>
-        <div>
-          <label class="field-lbl">पार्टी चुनें / खोजें</label>
-          <select id="savedPartyFilter">
-            <option value="">सभी पार्टियां</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Bulk Selection & Group Export Bar -->
-      <div class="bulk-bar">
-        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:13px;color:var(--g-dark);">
-          <input type="checkbox" id="selectAllSavedChk" class="chk-box">
-          <span>सभी चुनें (Select All)</span>
-          <span class="pill pill-solid" id="savedSelCounter">0 / 0 चुने गए</span>
-        </label>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;">
-          <button type="button" class="btn btn-wa btn-sm" id="waGroupBtn">💬 WhatsApp ग्रुप शेयर</button>
-          <button type="button" class="btn btn-pdf btn-sm" id="bulkPdfBtn">📄 PDF डाउनलोड</button>
-          <button type="button" class="btn btn-primary btn-sm" id="bulkExcelBtn">📊 Excel डाउनलोड</button>
-        </div>
-      </div>
-
-      <div id="savedOrdersList" style="margin-top:12px;display:flex;flex-direction:column;gap:10px;"></div>
-    </div>
+    <div id="ordersListContainer"></div>
   </section>
 
 </main>
 
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+    <span class="ico">🏠</span><span>डैशबोर्ड</span>
+  </button>
+  <button class="nav-item" data-tab="order" onclick="switchTab('order')">
+    <span class="ico">📝</span><span>ऑर्डर डायरी</span>
+  </button>
+  <button class="nav-item" data-tab="parties" onclick="switchTab('parties')">
+    <span class="ico">🏪</span><span>पार्टी</span>
+  </button>
+  <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">
+    <span class="ico">📋</span><span>ऑर्डर्स</span>
+  </button>
+</nav>
+
 <!-- ==================== MODALS ==================== -->
 
-<!-- Rename Company Modal -->
-<div id="renameFirmModal" class="modal-backdrop hidden">
+<!-- Mandatory Salesman Modal -->
+<div class="modal-backdrop" id="staffModal">
   <div class="modal-box">
-    <div class="modal-head">
-      <h3>✏️ कंपनी का नाम बदलें</h3>
-      <button type="button" class="modal-close" data-close="renameFirmModal">×</button>
+    <div class="modal-hdr">
+      <h3>👤 सेल्समैन प्रोफ़ाइल (अनिवार्य)</h3>
+      <button class="close-x" id="staffCloseBtn" onclick="closeTopModal()">✕</button>
     </div>
-    <form id="renameFirmForm">
-      <input type="hidden" id="renameFirmId">
-      <label class="field-lbl">कंपनी / फर्म का नाम *</label>
-      <input type="text" id="renameFirmInput" required placeholder="कंपनी का नया नाम">
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-        <button type="button" class="btn btn-gray btn-sm" data-close="renameFirmModal">रद्द करें</button>
-        <button type="submit" class="btn btn-primary btn-sm">सेव करें</button>
-      </div>
-    </form>
+    <p style="font-size:12px; color:#475569; margin-top:0;">
+      अपना नाम दर्ज करें ताकि आपके हर ऑर्डर के साथ आपका नाम Google Sheet और ऑफिस प्रिंट डैशबोर्ड पर साफ दिखाई दे।
+    </p>
+    <div style="margin-bottom:10px;">
+      <label class="fld-lbl">सेल्समैन का नाम *</label>
+      <input type="text" id="staffNameInput" placeholder="जैसे: राजेश शर्मा / मुकेश जी">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="fld-lbl">मोबाइल नंबर (वैकल्पिक)</label>
+      <input type="tel" id="staffMobileInput" placeholder="10 अंकों का मोबाइल नंबर" maxlength="12">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveStaffProfile()">✅ सेव करें और आगे बढ़ें</button>
   </div>
 </div>
 
-<!-- Edit Party Modal -->
-<div id="editPartyModal" class="modal-backdrop hidden">
+<!-- Add Custom Firm Modal -->
+<div class="modal-backdrop" id="firmModal">
   <div class="modal-box">
-    <div class="modal-head">
-      <h3>✏️ पार्टी एडिट करें</h3>
-      <button type="button" class="modal-close" data-close="editPartyModal">×</button>
+    <div class="modal-hdr">
+      <h3>🏢 फर्म मैनेजमेंट</h3>
+      <button class="close-x" onclick="closeTopModal()">✕</button>
     </div>
-    <form id="editPartyForm" style="display:flex;flex-direction:column;gap:10px;">
-      <input type="hidden" id="editPartyId">
-      <div>
-        <label class="field-lbl">पार्टी का नाम *</label>
-        <input type="text" id="editPartyName" required>
-      </div>
-      <div>
-        <label class="field-lbl">मोबाइल नंबर</label>
-        <input type="tel" id="editPartyMobile" inputmode="numeric" maxlength="10">
-      </div>
-      <div>
-        <label class="field-lbl">स्टेशन / लोकेशन</label>
-        <input type="text" id="editPartyLocation">
-      </div>
-      <div>
-        <label class="field-lbl">बैलेंस</label>
-        <input type="text" id="editPartyBalance" placeholder="जैसे: 2500 Dr">
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-        <button type="button" class="btn btn-gray btn-sm" data-close="editPartyModal">रद्द करें</button>
-        <button type="submit" class="btn btn-primary btn-sm">अपडेट करें</button>
-      </div>
-    </form>
+    <div style="margin-bottom:10px;">
+      <label class="fld-lbl">नई फर्म / कंपनी का नाम</label>
+      <input type="text" id="newFirmInput" placeholder="जैसे: श्री श्याम प्रोडक्ट्स">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="addNewFirm()" style="margin-bottom:12px;">＋ फर्म जोड़ें</button>
+    <div id="firmManageList"></div>
   </div>
 </div>
 
-<!-- Staff Login Modal -->
-<div id="staffModal" class="modal-backdrop hidden">
+<!-- Add/Edit Party Modal -->
+<div class="modal-backdrop" id="partyModal">
   <div class="modal-box">
-    <div class="modal-head">
-      <h3>👤 सेल्समैन लॉगिन</h3>
-      <button type="button" class="modal-close" data-close="staffModal">×</button>
+    <div class="modal-hdr">
+      <h3 id="partyModalTitle">🏪 नई पार्टी जोड़ें</h3>
+      <button class="close-x" onclick="closeTopModal()">✕</button>
     </div>
-    <form id="staffForm" style="display:flex;flex-direction:column;gap:10px;">
-      <div>
-        <label class="field-lbl">सेल्समैन का नाम *</label>
-        <input type="text" id="staffNameInp" required placeholder="जैसे: Ramesh Kumar">
-      </div>
-      <div>
-        <label class="field-lbl">मोबाइल नंबर (10 अंक) *</label>
-        <input type="tel" id="staffMobileInp" required inputmode="numeric" maxlength="10" placeholder="9876543210">
-      </div>
-      <div>
-        <label class="field-lbl">पासवर्ड / PIN *</label>
-        <input type="password" id="staffPassInp" required placeholder="••••">
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
-        <button type="button" class="btn btn-danger-soft btn-sm hidden" id="staffLogoutBtn">लॉगआउट</button>
-        <div style="display:flex;gap:8px;margin-left:auto;">
-          <button type="button" class="btn btn-gray btn-sm" data-close="staffModal">बंद करें</button>
-          <button type="submit" class="btn btn-primary btn-sm">लॉगिन सेव करें</button>
-        </div>
-      </div>
-    </form>
+    <input type="hidden" id="editPartyIdx">
+    <div style="margin-bottom:8px;">
+      <label class="fld-lbl">पार्टी का नाम *</label>
+      <input type="text" id="pmName" placeholder="दुकान या पार्टी का पूरा नाम">
+    </div>
+    <div style="margin-bottom:8px;">
+      <label class="fld-lbl">लोकेशन / रूट / शहर</label>
+      <input type="text" id="pmLocation" placeholder="जैसे: नोखा, बीकानेर, देशनोक">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="fld-lbl">मोबाइल नंबर</label>
+      <input type="tel" id="pmMobile" placeholder="10 अंक" maxlength="12">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveManualParty()">💾 पार्टी सेव करें</button>
   </div>
 </div>
 
 <!-- Settings Modal -->
-<div id="settingsModal" class="modal-backdrop hidden">
+<div class="modal-backdrop" id="settingsModal">
   <div class="modal-box">
-    <div class="modal-head">
-      <h3>⚙️ सेटिंग्स व Google Sheet सिंक</h3>
-      <button type="button" class="modal-close" data-close="settingsModal">×</button>
+    <div class="modal-hdr">
+      <h3>⚙️ Google Sheet सेटिंग्स</h3>
+      <button class="close-x" onclick="closeTopModal()">✕</button>
     </div>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div>
-        <label class="field-lbl">Google Apps Script Web App URL</label>
-        <input type="url" id="scriptUrlInput" style="font-family:monospace;font-size:11.5px;">
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="saveScriptUrlBtn">💾 URL सेव करें</button>
-        <button type="button" class="btn btn-gray btn-sm" id="resetScriptUrlBtn">🔄 डिफ़ॉल्ट URL</button>
-        <button type="button" class="btn btn-amber btn-sm" id="syncPendingNowBtn">☁️ पेंडिंग ऑर्डर अभी सिंक करें (<span id="settingsPendingBadge">0</span>)</button>
-      </div>
-      <div style="background:var(--g-soft);border:1px solid var(--g-soft-2);border-radius:10px;padding:10px;font-size:12px;color:var(--g-dark);">
-        <b>ऑटोमैटिक 2-दिन स्टोरेज सफाई:</b> फोन में आज + पिछले 2 दिन के ही सिंक ऑर्डर रहते हैं ताकि फोन का स्टोरेज कभी न भरे। बिना सिंक हुए ऑर्डर कभी डिलीट नहीं होते और सभी ऑर्डर Google Sheet पर हमेशा सुरक्षित रहते हैं।
-      </div>
+    <div class="info-banner">
+      आपका Google Apps Script लिंक पहले से डिफ़ॉल्ट रूप से सेट है। सेल्समैन को यहाँ कुछ भी बदलने की ज़रूरत नहीं है।
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="fld-lbl">Google Apps Script Web App URL</label>
+      <input type="url" id="sheetUrlInput">
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="btn btn-primary btn-sm" onclick="saveSheetUrl()">💾 URL सेव करें</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetDefaultUrl()">↺ डिफ़ॉल्ट URL</button>
+    </div>
+    <button class="btn btn-blue btn-block" onclick="syncAllWithCloud(true); closeTopModal();">🔄 अभी 2-Way क्लाउड सिंक करें</button>
+    <div style="font-size:11px; color:#64748b; margin-top:10px; line-height:1.5;">
+      • ऑटो 2-दिन क्लीनअप: चालू (अन्सिंक्ड ऑर्डर सुरक्षित)<br>
+      • सभी स्टाफ के 2 दिन के ऑर्डर किसी भी फोन में सिंक होते हैं
     </div>
   </div>
 </div>
 
-<!-- Custom Confirm Modal (No window.confirm) -->
-<div id="confirmModal" class="modal-backdrop hidden">
-  <div class="modal-box" style="max-width:360px;text-align:center;">
-    <div style="font-size:30px;margin-bottom:6px;">⚠️</div>
-    <h3 id="confirmTitle" style="margin:0;font-size:16px;font-weight:800;">क्या आप निश्चित हैं?</h3>
-    <p id="confirmDesc" style="margin:6px 0 16px;font-size:12.5px;color:var(--muted);"></p>
-    <div style="display:flex;gap:8px;">
-      <button type="button" class="btn btn-gray" id="confirmNoBtn" style="flex:1;">रद्द करें</button>
-      <button type="button" class="btn btn-pdf" id="confirmYesBtn" style="flex:1;">हाँ, आगे बढ़ें</button>
-    </div>
-  </div>
-</div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  'use strict';
+// ==================== CONFIGURATION & STATE ====================
+const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbw9x7USSjr79iOirFMeDQrLW9Dw9b-dheB30ec2GDE8owRtkbah0ItnO4pilDxC7z27/exec";
+const KEYS = {
+  URL: 'ga_od_sheet_url_v2',
+  FIRMS: 'ga_od_firms_v2',
+  ACTIVE_FIRM: 'ga_od_active_firm_v2',
+  STAFF: 'ga_od_staff_v2',
+  PARTIES: 'ga_od_parties_v2',
+  ORDERS: 'ga_od_orders_v2',
+  DRAFT: 'ga_od_draft_v2',
+  ITEMS_HIST: 'ga_od_items_hist_v2'
+};
 
-  const $ = id => document.getElementById(id);
+const DEFAULT_FIRMS = ['गौतम एजेंसी', 'श्री श्याम प्रोडक्ट'];
+const NON_PARTY_WORDS = [
+  'cash', 'bank', 'cgst', 'sgst', 'igst', 'gst', 'sales', 'purchase', 'profit', 'loss',
+  'capital', 'round off', 'discount', 'freight', 'expense', 'duties', 'taxes', 'salary',
+  'rent', 'interest', 'opening', 'closing', 'stock', 'tds', 'tcs', 'commission',
+  'suspense', 'drawings', 'depreciation', 'electricity', 'telephone', 'stationery',
+  'travelling', 'packing', 'carriage', 'hammali', 'petrol', 'diesel', 'repair',
+  'maintenance', 'advertisement', 'insurance', 'audit', 'legal', 'bank charges',
+  'indirect', 'direct', 'current asset', 'fixed asset', 'sundry', 'ledger', 'total'
+];
 
-  // Pre-configured Live Google Apps Script Web App URL
-  const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw9x7USSjr79iOirFMeDQrLW9Dw9b-dheB30ec2GDE8owRtkbah0ItnO4pilDxC7z27/exec';
+let state = {
+  tab: 'dashboard',
+  tabHistory: ['dashboard'],
+  modalStack: [],
+  dashScope: 'all',
+  orderScope: 'all',
+  firms: [],
+  activeFirm: '',
+  staff: { name: '', mobile: '' },
+  parties: [],
+  orders: [],
+  itemHistory: [],
+  selectedParty: null,
+  isOtherParty: false,
+  editingOrderId: null,
+  rows: [],
+  lastBackPress: 0,
+  isSyncing: false
+};
 
-  const STORAGE = {
-    COMPANIES: 'ga_od_companies_v5',
-    ACTIVE_COMP: 'ga_od_active_comp_v5',
-    STAFF: 'ga_od_staff_v5',
-    SCRIPT_URL: 'ga_od_script_url_v5',
-    PARTIES: 'ga_od_parties_v5',
-    ORDERS: 'ga_od_orders_v5',
-    DRAFTS: 'ga_od_drafts_v5',
-    AUTODRAFT: 'ga_od_autodraft_v5'
-  };
+// ==================== UTILITIES ====================
+function todayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
-  const DEFAULT_COMPANIES = [
-    { id: 'C_1', name: 'GAUTAM AGENCIES' },
-    { id: 'C_2', name: 'श्री श्याम प्रोडक्ट्स' },
-    { id: 'C_3', name: 'सुमन डिस्ट्रीब्यूटर' },
-    { id: 'C_4', name: 'मुकुंद एजेंसी' }
-  ];
+function cutoffTwoDaysKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - 2);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
-  function safeParse(raw, fallback) {
-    try {
-      const v = JSON.parse(raw);
-      return v !== null && v !== undefined ? v : fallback;
-    } catch { return fallback; }
-  }
+function fmtMoney(n) {
+  const num = Number(n || 0);
+  return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
-  function safeStore(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      autoPurgeOldSyncedOrders();
-      try { localStorage.setItem(key, value); } catch { /* ignore */ }
-    }
-  }
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
-  const state = {
-    activeTab: 'dashboard',
-    dashScope: 'all',
-    companies: safeParse(localStorage.getItem(STORAGE.COMPANIES), null) || DEFAULT_COMPANIES.slice(),
-    activeCompanyId: localStorage.getItem(STORAGE.ACTIVE_COMP) || 'C_1',
-    staff: safeParse(localStorage.getItem(STORAGE.STAFF), null),
-    scriptUrl: (localStorage.getItem(STORAGE.SCRIPT_URL) || DEFAULT_SCRIPT_URL).trim(),
-    parties: safeParse(localStorage.getItem(STORAGE.PARTIES), []),
-    orders: safeParse(localStorage.getItem(STORAGE.ORDERS), []),
-    drafts: safeParse(localStorage.getItem(STORAGE.DRAFTS), []),
-    selectedOrderIds: new Set(),
-    editingOrderId: null,
-    activeDraftId: null,
-    partyPageSize: 50,
-    partyVisibleCount: 50
-  };
+function getSheetUrl() {
+  return (localStorage.getItem(KEYS.URL) || DEFAULT_SHEET_URL).trim() || DEFAULT_SHEET_URL;
+}
 
-  if (!Array.isArray(state.companies) || !state.companies.length) state.companies = DEFAULT_COMPANIES.slice();
-  if (!state.companies.some(c => c.id === state.activeCompanyId)) state.activeCompanyId = state.companies[0].id;
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
 
-  // Helpers
-  const num2 = n => Number((Number(n) || 0).toFixed(2));
-  const formatINR = n => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+function cleanPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  let p = digits.length > 10 ? digits.slice(-10) : digits;
+  if (p.length !== 10) return '';
+  if (/^(\d)\1{9}$/.test(p)) return '';
+  if (p === '1234567890' || p === '0123456789' || p === '9876543210') return '';
+  if (!/^[6-9]/.test(p)) return '';
+  return p;
+}
 
-  function getActiveCompany() {
-    return state.companies.find(c => c.id === state.activeCompanyId) || state.companies[0];
-  }
+// ==================== STORAGE & 2-DAY CLEANUP ====================
+function loadState() {
+  try { state.firms = JSON.parse(localStorage.getItem(KEYS.FIRMS) || 'null') || [...DEFAULT_FIRMS]; } catch(e) { state.firms = [...DEFAULT_FIRMS]; }
+  if (!state.firms.length) state.firms = [...DEFAULT_FIRMS];
+  state.activeFirm = localStorage.getItem(KEYS.ACTIVE_FIRM) || state.firms[0];
+  if (!state.firms.includes(state.activeFirm)) state.activeFirm = state.firms[0];
 
-  function getInitials(name) {
-    const p = String(name || 'GA').trim().split(/\s+/);
-    return p.length >= 2 ? (p[0][0] + p[1][0]).toUpperCase() : String(name || 'GA').slice(0, 2).toUpperCase();
-  }
+  try { state.staff = JSON.parse(localStorage.getItem(KEYS.STAFF) || 'null') || { name: '', mobile: '' }; } catch(e) { state.staff = { name: '', mobile: '' }; }
+  try { state.parties = JSON.parse(localStorage.getItem(KEYS.PARTIES) || '[]'); } catch(e) { state.parties = []; }
+  try { state.orders = JSON.parse(localStorage.getItem(KEYS.ORDERS) || '[]'); } catch(e) { state.orders = []; }
+  try { state.itemHistory = JSON.parse(localStorage.getItem(KEYS.ITEMS_HIST) || '[]'); } catch(e) { state.itemHistory = []; }
 
-  function getLocalDateKey(offsetDays = 0) {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
+  pruneOldSyncedOrders();
+}
 
-  function formatDateDMY(dateKey) {
-    if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey || '';
-    const [y, m, d] = dateKey.split('-');
-    return `${d}/${m}/${y}`;
-  }
+function persistOrders() {
+  localStorage.setItem(KEYS.ORDERS, JSON.stringify(state.orders));
+}
 
-  function calendarDayDiff(dateKey) {
-    if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return 0;
-    const [y, m, d] = dateKey.split('-').map(Number);
-    const target = new Date(y, m - 1, d);
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.round((today - target) / 86400000);
-  }
-
-  function formatDateTime(d = new Date()) {
-    return d.toLocaleString('hi-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  }
-
-  // Toast
-  let toastTimer = null;
-  function showToast(msg, icon = '✅') {
-    const t = $('toast');
-    if (!t) return;
-    $('toastIcon').textContent = icon;
-    $('toastMsg').textContent = msg;
-    t.classList.remove('hidden');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
-  }
-
-  /* ============================================================================
-     AUTOMATIC 2-DAY ROLLING PHONE STORAGE CLEANUP (DATA-LOSS SAFE)
-  ============================================================================ */
-  function autoPurgeOldSyncedOrders() {
-    const before = state.orders.length;
-    state.orders = state.orders.filter(o => {
-      const diff = calendarDayDiff(o.dateKey);
-      if (diff <= 2) return true;
-      return o.synced !== true; // Never delete unsynced orders
-    });
-    if (state.orders.length !== before) {
-      safeStore(STORAGE.ORDERS, JSON.stringify(state.orders));
-    }
-  }
-
-  function persistAll() {
-    safeStore(STORAGE.COMPANIES, JSON.stringify(state.companies));
-    safeStore(STORAGE.ACTIVE_COMP, state.activeCompanyId);
-    safeStore(STORAGE.PARTIES, JSON.stringify(state.parties));
-    safeStore(STORAGE.ORDERS, JSON.stringify(state.orders));
-    safeStore(STORAGE.DRAFTS, JSON.stringify(state.drafts));
-    updateBadges();
-  }
-
-  function updateBadges() {
-    if ($('badgeDrafts')) $('badgeDrafts').textContent = state.drafts.length;
-    if ($('badgeSaved')) $('badgeSaved').textContent = state.orders.length;
-    const pending = state.orders.filter(o => !o.synced).length;
-    if ($('settingsPendingBadge')) $('settingsPendingBadge').textContent = pending;
-  }
-
-  /* ============================================================================
-     MOBILE BACK BUTTON NAVIGATION (SPA HISTORY API)
-  ============================================================================ */
-  const MODAL_IDS = ['renameFirmModal', 'editPartyModal', 'staffModal', 'settingsModal', 'confirmModal'];
-  const tabStack = ['dashboard'];
-  let overlayPushed = false;
-  let ignoreNextPop = false;
-  let exitArmed = false;
-  let exitTimer = null;
-
-  function isAnyOverlayOpen() {
-    const mOpen = MODAL_IDS.some(id => $(id) && !$(id).classList.contains('hidden'));
-    const cOpen = $('companyMenu') && !$('companyMenu').classList.contains('hidden');
-    const pOpen = $('partyDdMenu') && !$('partyDdMenu').classList.contains('hidden');
-    return mOpen || cOpen || pOpen;
-  }
-
-  function pushOverlayState() {
-    if (overlayPushed) return;
-    overlayPushed = true;
-    try { history.pushState({ type: 'overlay', tab: state.activeTab }, '', '#' + state.activeTab); } catch { /* ignore */ }
-  }
-
-  function popOverlayStateFromUI() {
-    if (overlayPushed && !isAnyOverlayOpen()) {
-      overlayPushed = false;
-      ignoreNextPop = true;
-      try { history.back(); } catch { ignoreNextPop = false; }
-    }
-  }
-
-  function closeAllOverlaysSilent() {
-    MODAL_IDS.forEach(id => { if ($(id)) $(id).classList.add('hidden'); });
-    if ($('companyMenu')) $('companyMenu').classList.add('hidden');
-    if ($('companyBtn')) $('companyBtn').setAttribute('aria-expanded', 'false');
-    if ($('partyDdMenu')) $('partyDdMenu').classList.add('hidden');
-    if ($('partyDdBtn')) $('partyDdBtn').setAttribute('aria-expanded', 'false');
-  }
-
-  function openModal(id) {
-    if (!$(id)) return;
-    $(id).classList.remove('hidden');
-    pushOverlayState();
-  }
-
-  function closeModal(id) {
-    if (!$(id)) return;
-    $(id).classList.add('hidden');
-    popOverlayStateFromUI();
-  }
-
-  document.querySelectorAll('[data-close]').forEach(btn => {
-    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+function pruneOldSyncedOrders() {
+  const cutoff = cutoffTwoDaysKey();
+  const before = state.orders.length;
+  state.orders = state.orders.filter(o => {
+    // Never delete unsynced pending orders until synced to Google Sheet
+    if (!o.synced) return true;
+    const dk = String(o.dateKey || '').slice(0, 10);
+    if (!dk) return true;
+    return dk >= cutoff;
   });
-
-  function askConfirm(title, desc) {
-    return new Promise(resolve => {
-      $('confirmTitle').textContent = title;
-      $('confirmDesc').textContent = desc;
-      openModal('confirmModal');
-      const cleanup = val => {
-        $('confirmYesBtn').removeEventListener('click', onYes);
-        $('confirmNoBtn').removeEventListener('click', onNo);
-        closeModal('confirmModal');
-        resolve(val);
-      };
-      const onYes = () => cleanup(true);
-      const onNo = () => cleanup(false);
-      $('confirmYesBtn').addEventListener('click', onYes);
-      $('confirmNoBtn').addEventListener('click', onNo);
-    });
+  if (state.orders.length !== before) {
+    persistOrders();
   }
+}
 
-  function showExitToast() {
-    const el = $('exitToast');
-    if (!el) return;
-    el.classList.remove('hidden');
-    clearTimeout(exitTimer);
-    exitTimer = setTimeout(() => {
-      el.classList.add('hidden');
-      exitArmed = false;
-    }, 2000);
-  }
+// ==================== MOBILE BACK BUTTON (SPA HISTORY API) ====================
+function initBackNavigation() {
+  try {
+    history.replaceState({ level: 'root', tab: 'dashboard' }, '', '#dashboard');
+    history.pushState({ level: 'app', tab: 'dashboard' }, '', '#dashboard');
+  } catch(e) {}
 
-  function switchTab(tabName, fromBack = false) {
-    if (!fromBack && tabName !== state.activeTab) {
-      if (isAnyOverlayOpen()) {
-        closeAllOverlaysSilent();
-        overlayPushed = false;
+  window.addEventListener('popstate', function() {
+    // 1. Close party dropdown first if open
+    const dd = document.getElementById('partyDropdown');
+    if (dd && dd.classList.contains('open')) {
+      dd.classList.remove('open');
+      try { history.pushState({ level: 'app', tab: state.tab }, '', '#' + state.tab); } catch(e) {}
+      return;
+    }
+
+    // 2. Close open modal if any (except mandatory staff modal when no name)
+    if (state.modalStack.length > 0) {
+      const topId = state.modalStack[state.modalStack.length - 1];
+      if (topId === 'staffModal' && !state.staff.name) {
+        showToast('कृपया पहले सेल्समैन का नाम दर्ज करें');
+        try { history.pushState({ level: 'modal', id: topId }, '', '#' + state.tab); } catch(e) {}
+        return;
       }
-      tabStack.push(tabName);
-      try {
-        history.pushState({ type: 'tab', tab: tabName, idx: tabStack.length - 1 }, '', '#' + tabName);
-      } catch { /* ignore */ }
-    }
-
-    state.activeTab = tabName;
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-    const view = $('tab-' + tabName);
-    if (view) view.classList.remove('hidden');
-
-    document.querySelectorAll('.nav-tab').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tabName);
-    });
-
-    if (tabName === 'dashboard') renderDashboard();
-    if (tabName === 'parties') {
-      state.partyVisibleCount = state.partyPageSize;
-      populateStationFilter();
-      renderPartyCards();
-    }
-    if (tabName === 'drafts') renderDrafts();
-    if (tabName === 'saved') {
-      populateSavedPartyFilter();
-      renderSavedOrders();
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  $('mainNav').addEventListener('click', e => {
-    const btn = e.target.closest('.nav-tab');
-    if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
-  });
-
-  window.addEventListener('popstate', () => {
-    if (ignoreNextPop) {
-      ignoreNextPop = false;
+      closeModalById(topId, true);
       return;
     }
-    // 1. Close any open modal or dropdown first
-    if (isAnyOverlayOpen() || overlayPushed) {
-      closeAllOverlaysSilent();
-      overlayPushed = false;
+
+    // 3. Navigate back through tab history
+    if (state.tabHistory.length > 1) {
+      state.tabHistory.pop();
+      const prevTab = state.tabHistory[state.tabHistory.length - 1];
+      activateTabUI(prevTab);
+      try { history.pushState({ level: 'app', tab: prevTab }, '', '#' + prevTab); } catch(e) {}
       return;
     }
-    // 2. Pop previous tab from tabStack
-    if (tabStack.length > 1) {
-      tabStack.pop();
-      const prevTab = tabStack[tabStack.length - 1];
-      switchTab(prevTab, true);
+
+    // 4. If not on dashboard, go to dashboard
+    if (state.tab !== 'dashboard') {
+      state.tabHistory = ['dashboard'];
+      activateTabUI('dashboard');
+      try { history.pushState({ level: 'app', tab: 'dashboard' }, '', '#dashboard'); } catch(e) {}
       return;
     }
-    // 3. At root dashboard: Double-Back to Exit
-    if (state.activeTab !== 'dashboard') {
-      tabStack.length = 0;
-      tabStack.push('dashboard');
-      switchTab('dashboard', true);
-      try { history.pushState({ type: 'tab', tab: 'dashboard', idx: 0 }, '', '#dashboard'); } catch { /* ignore */ }
-      return;
-    }
-    if (!exitArmed) {
-      exitArmed = true;
-      showExitToast();
-      try { history.pushState({ type: 'tab', tab: 'dashboard', idx: 0 }, '', '#dashboard'); } catch { /* ignore */ }
-    } else {
-      clearTimeout(exitTimer);
-      exitArmed = false;
-      if ($('exitToast')) $('exitToast').classList.add('hidden');
+
+    // 5. On dashboard: Double-back to exit protection
+    const now = Date.now();
+    if (now - state.lastBackPress < 2000) {
       history.back();
+    } else {
+      state.lastBackPress = now;
+      showToast('ऐप बंद करने के लिए एक बार फिर बैक दबाएं');
+      try { history.pushState({ level: 'app', tab: 'dashboard' }, '', '#dashboard'); } catch(e) {}
     }
   });
+}
 
-  /* ============================================================================
-     COMPANY SWITCHER DROPDOWN
-  ============================================================================ */
-  function renderCompanyDropdown() {
-    const active = getActiveCompany();
-    $('companyNameLabel').textContent = active.name;
-    $('companyAvatar').textContent = getInitials(active.name);
-    $('diaryCompanyPill').textContent = '🏢 ' + active.name;
+function switchTab(tabName) {
+  if (state.tab === tabName) return;
+  state.tabHistory.push(tabName);
+  if (state.tabHistory.length > 20) state.tabHistory.shift();
+  activateTabUI(tabName);
+  try { history.pushState({ level: 'app', tab: tabName }, '', '#' + tabName); } catch(e) {}
+}
 
-    $('companyList').innerHTML = state.companies.map(c => {
-      const isAct = c.id === active.id;
-      return `
-        <div class="firm-item ${isAct ? 'active' : ''}">
-          <button type="button" class="firm-select-btn" data-comp-act="select" data-id="${esc(c.id)}">
-            ${esc(c.name)} ${isAct ? '✓' : ''}
-          </button>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            <button type="button" class="firm-mini-btn" data-comp-act="rename" data-id="${esc(c.id)}" title="नाम बदलें">✏️</button>
-            <button type="button" class="firm-mini-btn del" data-comp-act="delete" data-id="${esc(c.id)}" title="हटाएं">🗑️</button>
-          </div>
-        </div>
-      `;
+function activateTabUI(tabName) {
+  state.tab = tabName;
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('tab-' + tabName);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tabName);
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (tabName === 'dashboard') renderDashboard();
+  if (tabName === 'parties') renderPartyManageList();
+  if (tabName === 'orders') renderOrdersList();
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+  if (!state.modalStack.includes(id)) {
+    state.modalStack.push(id);
+    try { history.pushState({ level: 'modal', id }, '', '#' + state.tab); } catch(e) {}
+  }
+}
+
+function closeModalById(id, fromPop) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  state.modalStack = state.modalStack.filter(m => m !== id);
+}
+
+function closeTopModal() {
+  if (!state.modalStack.length) return;
+  const topId = state.modalStack[state.modalStack.length - 1];
+  if (topId === 'staffModal' && !state.staff.name) {
+    showToast('आगे बढ़ने के लिए अपना नाम लिखें');
+    return;
+  }
+  closeModalById(topId, false);
+}
+
+// ==================== FIRM & STAFF ====================
+function renderFirms() {
+  const sel = document.getElementById('firmSelect');
+  sel.innerHTML = state.firms.map(f => `<option value="${escHtml(f)}">${escHtml(f)}</option>`).join('');
+  sel.value = state.activeFirm;
+  sel.onchange = () => {
+    state.activeFirm = sel.value;
+    localStorage.setItem(KEYS.ACTIVE_FIRM, state.activeFirm);
+    saveDraft();
+    showToast('फर्म बदली गई: ' + state.activeFirm);
+  };
+}
+
+function openFirmModal() {
+  renderFirmManageList();
+  openModal('firmModal');
+}
+
+function renderFirmManageList() {
+  const box = document.getElementById('firmManageList');
+  box.innerHTML = state.firms.map((f, idx) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 9px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">
+      <span style="font-weight:700;">${escHtml(f)}</span>
+      ${state.firms.length > 1 ? `<button class="btn btn-red btn-sm" onclick="removeFirm(${idx})">हटाएँ</button>` : '<span class="badge badge-green">डिफ़ॉल्ट</span>'}
+    </div>
+  `).join('');
+}
+
+function addNewFirm() {
+  const inp = document.getElementById('newFirmInput');
+  const val = inp.value.trim();
+  if (!val) { showToast('फर्म का नाम लिखें'); return; }
+  if (!state.firms.includes(val)) {
+    state.firms.push(val);
+    localStorage.setItem(KEYS.FIRMS, JSON.stringify(state.firms));
+  }
+  state.activeFirm = val;
+  localStorage.setItem(KEYS.ACTIVE_FIRM, val);
+  inp.value = '';
+  renderFirms();
+  renderFirmManageList();
+  showToast('फर्म जुड़ गई: ' + val);
+}
+
+function removeFirm(idx) {
+  if (state.firms.length <= 1) return;
+  state.firms.splice(idx, 1);
+  localStorage.setItem(KEYS.FIRMS, JSON.stringify(state.firms));
+  if (!state.firms.includes(state.activeFirm)) {
+    state.activeFirm = state.firms[0];
+    localStorage.setItem(KEYS.ACTIVE_FIRM, state.activeFirm);
+  }
+  renderFirms();
+  renderFirmManageList();
+}
+
+function openStaffModal(mandatory) {
+  document.getElementById('staffNameInput').value = state.staff.name || '';
+  document.getElementById('staffMobileInput').value = state.staff.mobile || '';
+  document.getElementById('staffCloseBtn').style.display = (mandatory && !state.staff.name) ? 'none' : 'inline-block';
+  openModal('staffModal');
+  setTimeout(() => document.getElementById('staffNameInput').focus(), 100);
+}
+
+function saveStaffProfile() {
+  const name = document.getElementById('staffNameInput').value.trim();
+  const mobile = document.getElementById('staffMobileInput').value.replace(/\D/g, '').slice(-10);
+  if (!name) {
+    showToast('कृपया अपना नाम ज़रूर दर्ज करें');
+    return;
+  }
+  state.staff = { name, mobile };
+  localStorage.setItem(KEYS.STAFF, JSON.stringify(state.staff));
+  updateStaffUI();
+  closeModalById('staffModal', false);
+  showToast('स्वागत है, ' + name + '!');
+}
+
+function updateStaffUI() {
+  const btn = document.getElementById('staffPillBtn');
+  btn.textContent = state.staff.name ? ('👤 ' + state.staff.name) : '👤 नाम डालें';
+  const prev = document.getElementById('formSalesmanPreview');
+  if (prev) prev.textContent = 'सेल्समैन: ' + (state.staff.name || 'नाम दर्ज नहीं');
+}
+
+// ==================== PARTY MANAGEMENT & LEDGER UPLOAD ====================
+function persistParties() {
+  localStorage.setItem(KEYS.PARTIES, JSON.stringify(state.parties));
+  document.getElementById('partyCountBadge').textContent = state.parties.length + ' पार्टी';
+}
+
+function openPartyDropdown() {
+  const dd = document.getElementById('partyDropdown');
+  dd.classList.add('open');
+  renderPartyDropdown();
+}
+
+function renderPartyDropdown() {
+  const q = (document.getElementById('partySearchInput').value || '').trim().toLowerCase();
+  const dd = document.getElementById('partyDropdown');
+  const filtered = state.parties.filter(p =>
+    (p.name || '').toLowerCase().includes(q) ||
+    (p.location || '').toLowerCase().includes(q) ||
+    (p.mobile || '').includes(q)
+  ).slice(0, 40);
+
+  let html = `<div class="party-opt other-opt" onclick="selectOtherParty()">➕ अन्य नई पार्टी (Other Party) जोड़ें</div>`;
+  if (!filtered.length) {
+    html += `<div class="party-opt"><div class="p-meta">कोई पार्टी नहीं मिली — ऊपर "अन्य नई पार्टी" चुनें</div></div>`;
+  } else {
+    html += filtered.map(p => {
+      const idx = state.parties.indexOf(p);
+      return `<div class="party-opt" onclick="selectSavedParty(${idx})">
+        <div class="p-name">${escHtml(p.name)}</div>
+        <div class="p-meta">${p.location ? '📍 ' + escHtml(p.location) : ''} ${p.mobile ? ' · 📞 ' + escHtml(p.mobile) : ''}</div>
+      </div>`;
     }).join('');
   }
+  dd.innerHTML = html;
+}
 
-  function toggleCompanyMenu(force) {
-    const m = $('companyMenu');
-    const isHidden = m.classList.contains('hidden');
-    const open = force !== undefined ? force : isHidden;
-    if (open === !isHidden) return;
-    m.classList.toggle('hidden', !open);
-    $('companyBtn').setAttribute('aria-expanded', String(open));
-    if (open) pushOverlayState();
-    else popOverlayStateFromUI();
+function selectSavedParty(idx) {
+  const p = state.parties[idx];
+  if (!p) return;
+  state.selectedParty = { name: p.name, location: p.location || '', mobile: p.mobile || '' };
+  state.isOtherParty = false;
+  document.getElementById('partyDropdown').classList.remove('open');
+  document.getElementById('partySearchInput').value = p.name;
+  updatePartySelectionUI();
+  saveDraft();
+}
+
+function selectOtherParty() {
+  state.selectedParty = null;
+  state.isOtherParty = true;
+  document.getElementById('partyDropdown').classList.remove('open');
+  const typed = document.getElementById('partySearchInput').value.trim();
+  if (typed && !document.getElementById('otherName').value.trim()) {
+    document.getElementById('otherName').value = typed;
   }
+  updatePartySelectionUI();
+  saveDraft();
+}
 
-  $('companyBtn').addEventListener('click', e => {
-    e.stopPropagation();
-    toggleCompanyMenu();
-  });
+function clearSelectedParty() {
+  state.selectedParty = null;
+  state.isOtherParty = false;
+  document.getElementById('partySearchInput').value = '';
+  updatePartySelectionUI();
+  openPartyDropdown();
+  saveDraft();
+}
 
-  function addCompany() {
-    const name = $('newCompanyInput').value.trim();
-    if (!name) return showToast('कंपनी का नाम लिखें।', '⚠️');
-    const exists = state.companies.find(c => c.name.toLowerCase() === name.toLowerCase());
-    if (exists) {
-      state.activeCompanyId = exists.id;
-    } else {
-      const nc = { id: 'C_' + Date.now(), name };
-      state.companies.push(nc);
-      state.activeCompanyId = nc.id;
-    }
-    $('newCompanyInput').value = '';
-    persistAll();
-    renderCompanyDropdown();
-    toggleCompanyMenu(false);
-    if (state.activeTab === 'dashboard') renderDashboard();
-    showToast(`कंपनी एक्टिव: ${getActiveCompany().name}`, '🏢');
+function updatePartySelectionUI() {
+  const selBox = document.getElementById('selectedPartyBox');
+  const othBox = document.getElementById('otherPartyBox');
+  if (state.selectedParty && !state.isOtherParty) {
+    selBox.style.display = 'block';
+    othBox.style.display = 'none';
+    document.getElementById('selPartyName').textContent = state.selectedParty.name;
+    document.getElementById('selPartyMeta').textContent =
+      [state.selectedParty.location ? '📍 ' + state.selectedParty.location : '', state.selectedParty.mobile ? '📞 ' + state.selectedParty.mobile : ''].filter(Boolean).join('  |  ') || 'लोकेशन/मोबाइल दर्ज नहीं';
+  } else if (state.isOtherParty) {
+    selBox.style.display = 'none';
+    othBox.style.display = 'block';
+  } else {
+    selBox.style.display = 'none';
+    othBox.style.display = 'none';
   }
+}
 
-  $('addCompanyBtn').addEventListener('click', addCompany);
-  $('newCompanyInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCompany(); } });
-
-  $('companyList').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-comp-act]');
-    if (!btn) return;
-    const act = btn.dataset.compAct;
-    const id = btn.dataset.id;
-
-    if (act === 'select') {
-      state.activeCompanyId = id;
-      persistAll();
-      renderCompanyDropdown();
-      toggleCompanyMenu(false);
-      if (state.activeTab === 'dashboard') renderDashboard();
-      showToast(`कंपनी चुनी गई: ${getActiveCompany().name}`, '🏢');
-    } else if (act === 'rename') {
-      const c = state.companies.find(x => x.id === id);
-      if (!c) return;
-      toggleCompanyMenu(false);
-      $('renameFirmId').value = c.id;
-      $('renameFirmInput').value = c.name;
-      openModal('renameFirmModal');
-      $('renameFirmInput').focus();
-    } else if (act === 'delete') {
-      if (state.companies.length <= 1) return showToast('कम से कम 1 कंपनी होना ज़रूरी है।', '⚠️');
-      toggleCompanyMenu(false);
-      const ok = await askConfirm('कंपनी हटाएं?', 'क्या आप इस कंपनी को लिस्ट से हटाना चाहते हैं?');
-      if (!ok) return;
-      state.companies = state.companies.filter(x => x.id !== id);
-      if (state.activeCompanyId === id) state.activeCompanyId = state.companies[0].id;
-      persistAll();
-      renderCompanyDropdown();
-      if (state.activeTab === 'dashboard') renderDashboard();
-      showToast('कंपनी हटा दी गई।', '🗑️');
-    }
-  });
-
-  $('renameFirmForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const c = state.companies.find(x => x.id === $('renameFirmId').value);
-    const name = $('renameFirmInput').value.trim();
-    if (c && name) c.name = name;
-    persistAll();
-    renderCompanyDropdown();
-    if (state.activeTab === 'dashboard') renderDashboard();
-    closeModal('renameFirmModal');
-    showToast('कंपनी का नाम अपडेट हो गया!', '✅');
-  });
-
-  document.addEventListener('click', e => {
-    if ($('companyWrap') && !$('companyWrap').contains(e.target)) toggleCompanyMenu(false);
-    if ($('partyDdWrap') && !$('partyDdWrap').contains(e.target)) togglePartyDd(false);
-  });
-
-  /* ============================================================================
-     EXACT CALCULATION ENGINE
-  ============================================================================ */
-  function calcFormulaNetRate(mrp, margin, scheme) {
-    const m = Math.max(0, Number(mrp) || 0);
-    const mrg = Math.max(0, Number(margin) || 0);
-    const sch = Math.max(0, Number(scheme) || 0);
-    const afterMargin = m / (1 + mrg / 100);
-    const netRate = afterMargin - (afterMargin * sch / 100);
-    return Math.max(0, netRate);
+document.addEventListener('click', function(e) {
+  const wrap = document.querySelector('.party-search-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('partyDropdown').classList.remove('open');
   }
+});
 
-  function computeOrderTotals(order) {
-    const rawRows = Array.isArray(order && order.rows) ? order.rows : [];
-    let sum = 0;
-    let totalQty = 0;
-    let totalFree = 0;
-    const rows = rawRows.map(r => {
-      const qty = Math.max(0, Number(r.qty) || 0);
-      const free = Math.max(0, Number(r.free) || 0);
-      const mrp = Math.max(0, Number(r.mrp) || 0);
-      const margin = Math.max(0, Number(r.margin) || 0);
-      const scheme = Math.max(0, Number(r.scheme) || 0);
-      let net = 0;
-      if (r.manualNet && Number(r.netRate) >= 0) net = Number(r.netRate);
-      else if (Number(r.exactNetRate) > 0) net = Number(r.exactNetRate);
-      else if (Number(r.netRate) > 0) net = Number(r.netRate);
-      else if (mrp > 0) net = calcFormulaNetRate(mrp, margin, scheme);
-      const amount = num2(net * qty);
-      sum += amount;
-      totalQty += qty;
-      totalFree += free;
-      return { ...r, qty, free, mrp, margin, scheme, netRate: num2(net), amount };
-    });
-    const partyTotal = rows.length ? num2(sum) : num2(order && order.total ? order.total : 0);
-    return { rows, partyTotal, totalQty, totalFree };
-  }
+function isNonPartyName(name) {
+  const low = String(name || '').toLowerCase().trim();
+  if (!low || low.length < 2) return true;
+  if (/^[\d\s\-.,\/]+$/.test(low)) return true;
+  if (low.includes('ledger master') || low.includes('report') || low.includes('page ')) return true;
+  return NON_PARTY_WORDS.some(w => low === w || low.startsWith(w + ' ') || low.endsWith(' ' + w) || low.includes(' ' + w + ' ') || (w.length >= 4 && low.includes(w)));
+}
 
-  /* ============================================================================
-     TAB 1: DASHBOARD
-  ============================================================================ */
-  $('scopeAllBtn').addEventListener('click', () => { state.dashScope = 'all'; renderDashboard(); });
-  $('scopeActiveBtn').addEventListener('click', () => { state.dashScope = 'active'; renderDashboard(); });
-  $('dashNewOrderBtn').addEventListener('click', () => switchTab('diary'));
-  $('dashAllSavedBtn').addEventListener('click', () => switchTab('saved'));
-  $('dashSyncNowBtn').addEventListener('click', () => syncAllPending(true));
-
-  function renderDashboard() {
-    const todayKey = getLocalDateKey(0);
-    const activeComp = getActiveCompany();
-    const isAll = state.dashScope === 'all';
-    $('scopeAllBtn').classList.toggle('active', isAll);
-    $('scopeActiveBtn').classList.toggle('active', !isAll);
-
-    const scoped = isAll ? state.orders : state.orders.filter(o => (o.company || 'GAUTAM AGENCIES') === activeComp.name);
-    const todayOrders = scoped.filter(o => o.dateKey === todayKey);
-
-    let todaySale = 0, todayItems = 0, todayQty = 0, todayFree = 0;
-    todayOrders.forEach(o => {
-      const m = computeOrderTotals(o);
-      todaySale += m.partyTotal;
-      todayItems += m.rows.length;
-      todayQty += m.totalQty;
-      todayFree += m.totalFree;
-    });
-    const savedTotal = scoped.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
-    const pendingSync = scoped.filter(o => !o.synced).length;
-
-    $('kpiTodayBills').textContent = todayOrders.length;
-    $('kpiTodayDate').textContent = `${formatDateDMY(todayKey)} · ${isAll ? 'सभी कंपनियाँ' : activeComp.name}`;
-    $('kpiTodaySale').textContent = '₹' + formatINR(todaySale);
-    $('kpiTodayQty').textContent = `${todayItems} / ${todayQty}`;
-    $('kpiTodayFree').textContent = todayFree > 0 ? `+${todayFree} Free स्कीम` : 'आइटम / क्वांटिटी';
-    $('kpiSavedCount').textContent = scoped.length;
-    $('kpiSavedAmt').textContent = '₹' + formatINR(savedTotal);
-    $('kpiPendingSync').textContent = pendingSync;
-    $('dashSyncNowBtn').classList.toggle('hidden', pendingSync === 0);
-
-    // Company-wise table
-    const names = new Set(state.companies.map(c => c.name));
-    state.orders.forEach(o => names.add(o.company || 'GAUTAM AGENCIES'));
-    $('dashCompanyTable').innerHTML = Array.from(names).map(name => {
-      const allC = state.orders.filter(o => (o.company || 'GAUTAM AGENCIES') === name);
-      const todC = allC.filter(o => o.dateKey === todayKey);
-      const todSale = todC.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
-      const allSale = allC.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0);
-      return `
-        <tr>
-          <td style="font-weight:800;color:var(--g-dark);">${esc(name)} ${name === activeComp.name ? '<span class="pill pill-solid" style="margin-left:4px;font-size:9.5px;">एक्टिव</span>' : ''}</td>
-          <td class="text-center" style="font-weight:700;">${todC.length}</td>
-          <td class="text-right" style="font-weight:800;color:var(--g-mid);">₹${formatINR(todSale)}</td>
-          <td class="text-center">${allC.length}</td>
-          <td class="text-right" style="font-weight:700;">₹${formatINR(allSale)}</td>
-        </tr>
-      `;
-    }).join('');
-
-    // Recent Today's Orders
-    if (!todayOrders.length) {
-      $('dashRecentList').innerHTML = '<div style="text-align:center;padding:18px;background:#f8fbf9;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;">आज अभी तक कोई ऑर्डर सेव नहीं हुआ है।</div>';
-    } else {
-      $('dashRecentList').innerHTML = todayOrders.slice(0, 8).map(o => {
-        const m = computeOrderTotals(o);
-        return `
-          <div class="order-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" data-dash-edit="${esc(o.id)}">
-            <div>
-              <div style="font-weight:800;color:var(--g-dark);">${esc(o.party.name)} <span class="pill pill-green">${esc(o.company)}</span></div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${m.rows.length} आइटम · Qty ${m.totalQty}${m.totalFree > 0 ? `+${m.totalFree}F` : ''} · ${esc(o.savedAt)}</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-weight:800;font-size:15px;color:var(--g-mid);">₹${formatINR(m.partyTotal)}</span>
-              <span class="pill ${o.synced ? 'pill-green' : 'pill-amber'}">${o.synced ? '☁️ Synced' : '⏳ Pending'}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-  }
-
-  $('dashRecentList').addEventListener('click', e => {
-    const card = e.target.closest('[data-dash-edit]');
-    if (card) loadOrderIntoDiary(card.dataset.dashEdit);
-  });
-
-  /* ============================================================================
-     TAB 2: ORDER DIARY
-  ============================================================================ */
-  function matchesPartyQuery(p, q) {
-    const tokens = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!tokens.length) return true;
-    const hay = `${p.name || ''} ${p.location || ''} ${p.mobile || ''} ${p.code || ''}`.toLowerCase();
-    return tokens.every(t => hay.includes(t));
-  }
-
-  function setDiaryBalance(bal) {
-    const el = $('diaryBalancePill');
-    const b = String(bal || '').trim();
-    if (!b || b === '0' || b === '0.00') { el.classList.add('hidden'); return; }
-    const isCr = /cr/i.test(b);
-    el.className = 'pill ' + (isCr ? 'pill-green' : 'pill-red');
-    el.textContent = 'बैलेंस: ₹' + b.replace(/^₹\s*/, '');
-  }
-
-  function togglePartyDd(force) {
-    const m = $('partyDdMenu');
-    const isHidden = m.classList.contains('hidden');
-    const open = force !== undefined ? force : isHidden;
-    if (open === !isHidden) return;
-    m.classList.toggle('hidden', !open);
-    $('partyDdBtn').setAttribute('aria-expanded', String(open));
-    if (open) {
-      pushOverlayState();
-      $('partyDdSearch').value = '';
-      renderPartyDdList('');
-      setTimeout(() => $('partyDdSearch').focus(), 40);
-    } else {
-      popOverlayStateFromUI();
-    }
-  }
-
-  function renderPartyDdList(q = '') {
-    const list = state.parties.filter(p => matchesPartyQuery(p, q));
-    if (!list.length) {
-      $('partyDdList').innerHTML = '<div style="padding:14px;text-align:center;font-size:12px;color:var(--muted);">कोई पार्टी नहीं मिली — ऊपर "नई पार्टी / Other Party" चुनें।</div>';
-      return;
-    }
-    const top = list.slice(0, 80);
-    $('partyDdList').innerHTML = top.map(p => `
-      <button type="button" class="party-dd-opt" data-pick-party="${esc(p.id)}">
-        <div style="min-width:0;">
-          <div style="font-weight:800;font-size:13px;color:var(--g-dark);word-break:break-word;">${esc(p.name)}</div>
-          <div style="font-size:11px;color:var(--muted);">${esc(p.location || 'एरिया नहीं')}${p.mobile ? ' · 📞 ' + esc(p.mobile) : ''}</div>
-        </div>
-        ${p.balance && p.balance !== '0' ? `<span class="pill ${/cr/i.test(p.balance) ? 'pill-green' : 'pill-red'}">₹${esc(p.balance.replace(/^₹\s*/, ''))}</span>` : ''}
-      </button>
-    `).join('') + (list.length > 80 ? `<div style="padding:8px;text-align:center;font-size:11px;color:var(--muted);background:#f8fbf9;">${list.length} में से 80 दिखाए गए — नाम या एरिया टाइप करें</div>` : '');
-  }
-
-  $('partyDdBtn').addEventListener('click', e => { e.stopPropagation(); togglePartyDd(); });
-  $('partyDdSearch').addEventListener('input', e => renderPartyDdList(e.target.value));
-
-  $('partyDdList').addEventListener('click', e => {
-    const opt = e.target.closest('[data-pick-party]');
-    if (!opt) return;
-    const p = state.parties.find(x => x.id === opt.dataset.pickParty);
-    if (!p) return;
-    $('partyDdLabel').textContent = p.name + (p.location ? ` (${p.location})` : '');
-    $('inpPartyName').value = p.name || '';
-    $('inpPartyMobile').value = p.mobile || '';
-    $('inpPartyLocation').value = p.location || '';
-    setDiaryBalance(p.balance || '');
-    togglePartyDd(false);
-    saveAutoDraft();
-  });
-
-  $('otherPartyBtn').addEventListener('click', () => {
-    togglePartyDd(false);
-    $('partyDdLabel').textContent = 'नई पार्टी / Other Party';
-    $('inpPartyName').value = '';
-    $('inpPartyMobile').value = '';
-    $('inpPartyLocation').value = '';
-    setDiaryBalance('');
-    $('inpPartyName').focus();
-    saveAutoDraft();
-  });
-
-  function addItemRow(data = {}, skipDraft = false) {
-    const row = document.createElement('div');
-    row.className = 'item-row';
-    const mrpV = data.mrp ? data.mrp : '';
-    const mrgV = data.margin ? data.margin : '';
-    const schV = data.scheme ? data.scheme : '';
-    const netV = (data.netRate !== undefined && data.netRate !== '') ? Number(data.netRate).toFixed(2) : '';
-
-    row.innerHTML = `
-      <div class="col-item">
-        <span class="mob-lbl">आइटम / Particular</span>
-        <input type="text" class="f-item" placeholder="आइटम का नाम" value="${esc(data.item || '')}">
-      </div>
-      <div class="col-pack">
-        <span class="mob-lbl">ग्राम / पैक</span>
-        <input type="text" class="f-pack" placeholder="100g / 1kg" value="${esc(data.pack || '')}">
-      </div>
-      <div class="col-qty">
-        <span class="mob-lbl">Qty</span>
-        <input type="number" min="0" step="any" inputmode="decimal" class="f-qty" value="${data.qty ?? 1}">
-      </div>
-      <div class="col-free">
-        <span class="mob-lbl">Free (+स्कीम)</span>
-        <input type="number" min="0" step="any" inputmode="decimal" class="f-free inp-free" value="${data.free ?? 0}">
-      </div>
-      <div class="col-mrp">
-        <span class="mob-lbl">MRP ₹</span>
-        <input type="number" min="0" step="any" inputmode="decimal" class="f-mrp" placeholder="0" value="${mrpV}">
-      </div>
-      <div class="col-margin">
-        <span class="mob-lbl">मार्जिन %</span>
-        <input type="number" min="0" step="any" inputmode="decimal" class="f-margin" placeholder="0" value="${mrgV}">
-      </div>
-      <div class="col-scheme">
-        <span class="mob-lbl">स्कीम %</span>
-        <input type="number" min="0" step="any" inputmode="decimal" class="f-scheme" placeholder="0" value="${schV}">
-      </div>
-      <div class="col-net">
-        <span class="mob-lbl">नेट रेट ₹ ✎</span>
-        <input type="number" min="0" step="any" inputmode="decimal" class="f-net inp-netrate" placeholder="0.00" value="${netV}" data-manual="${data.manualNet ? 'true' : 'false'}">
-      </div>
-      <div class="col-amt">
-        <span class="mob-lbl">नेट अमाउंट ₹</span>
-        <div class="row-amt f-amt">₹0.00</div>
-      </div>
-      <div class="col-del">
-        <button type="button" class="row-del-btn f-del" title="हटाएं">×</button>
-      </div>
-    `;
-
-    const mrpEl = row.querySelector('.f-mrp');
-    const mrgEl = row.querySelector('.f-margin');
-    const schEl = row.querySelector('.f-scheme');
-    const netEl = row.querySelector('.f-net');
-    if (data.exactNetRate !== undefined) netEl.dataset.exactNet = String(data.exactNetRate);
-
-    const onFormula = () => {
-      const exact = calcFormulaNetRate(mrpEl.value, mrgEl.value, schEl.value);
-      netEl.value = exact.toFixed(2);
-      netEl.dataset.manual = 'false';
-      netEl.dataset.exactNet = String(exact);
-      recalcDiary();
-    };
-
-    mrpEl.addEventListener('input', onFormula);
-    mrgEl.addEventListener('input', onFormula);
-    schEl.addEventListener('input', onFormula);
-
-    netEl.addEventListener('input', () => {
-      netEl.dataset.manual = 'true';
-      netEl.dataset.exactNet = String(Math.max(0, Number(netEl.value) || 0));
-      recalcDiary();
-    });
-
-    row.querySelector('.f-qty').addEventListener('input', () => recalcDiary());
-    row.querySelector('.f-free').addEventListener('input', () => recalcDiary());
-    row.querySelector('.f-item').addEventListener('input', () => recalcDiary());
-    row.querySelector('.f-pack').addEventListener('input', () => saveAutoDraft());
-
-    row.querySelector('.f-del').addEventListener('click', () => {
-      row.remove();
-      if (!$('itemsContainer').children.length) addItemRow({}, true);
-      recalcDiary();
-    });
-
-    $('itemsContainer').appendChild(row);
-    recalcDiary(skipDraft);
-  }
-
-  function getRowNet(row) {
-    const netEl = row.querySelector('.f-net');
-    if (netEl.dataset.manual === 'true') return Math.max(0, Number(netEl.value) || 0);
-    if (netEl.dataset.exactNet !== undefined && netEl.dataset.exactNet !== '') return Math.max(0, Number(netEl.dataset.exactNet) || 0);
-    return Math.max(0, Number(netEl.value) || 0);
-  }
-
-  function recalcDiary(skipDraft = false) {
-    let grand = 0, items = 0, qtySum = 0, freeSum = 0;
-    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
-      const item = row.querySelector('.f-item').value.trim();
-      const qty = Math.max(0, Number(row.querySelector('.f-qty').value) || 0);
-      const free = Math.max(0, Number(row.querySelector('.f-free').value) || 0);
-      const mrp = Math.max(0, Number(row.querySelector('.f-mrp').value) || 0);
-      const net = getRowNet(row);
-      const amt = num2(net * qty);
-      row.querySelector('.f-amt').textContent = '₹' + formatINR(amt);
-      if (item || mrp > 0 || net > 0) {
-        items++;
-        qtySum += qty;
-        freeSum += free;
-        grand += amt;
-      }
-    });
-    $('sumItems').textContent = items;
-    $('sumQty').textContent = qtySum;
-    $('sumFree').textContent = freeSum > 0 ? `(+${freeSum} Free)` : '';
-    $('sumTotal').textContent = '₹' + formatINR(grand);
-    if (!skipDraft) saveAutoDraft();
-  }
-
-  function collectDiaryRows() {
-    const out = [];
-    document.querySelectorAll('#itemsContainer .item-row').forEach(row => {
-      const item = row.querySelector('.f-item').value.trim();
-      const pack = row.querySelector('.f-pack').value.trim();
-      const qty = Math.max(0, Number(row.querySelector('.f-qty').value) || 0);
-      const free = Math.max(0, Number(row.querySelector('.f-free').value) || 0);
-      const mrp = Math.max(0, Number(row.querySelector('.f-mrp').value) || 0);
-      const margin = Math.max(0, Number(row.querySelector('.f-margin').value) || 0);
-      const scheme = Math.max(0, Number(row.querySelector('.f-scheme').value) || 0);
-      const netEl = row.querySelector('.f-net');
-      const manualNet = netEl.dataset.manual === 'true';
-      const exactNetRate = getRowNet(row);
-      const netRate = num2(exactNetRate);
-      const amount = num2(exactNetRate * qty);
-      if (item || mrp > 0 || exactNetRate > 0) {
-        out.push({ item: item || 'Item', pack, qty, free, mrp, margin, scheme, netRate, exactNetRate, manualNet, amount });
-      }
-    });
-    return out;
-  }
-
-  function saveAutoDraft() {
-    const data = {
-      editingOrderId: state.editingOrderId,
-      activeDraftId: state.activeDraftId,
-      partyName: $('inpPartyName').value,
-      partyMobile: $('inpPartyMobile').value,
-      partyLocation: $('inpPartyLocation').value,
-      paymentMode: $('inpPaymentMode').value,
-      remark: $('inpRemark').value,
-      rows: collectDiaryRows()
-    };
-    safeStore(STORAGE.AUTODRAFT, JSON.stringify(data));
-    if (data.partyName || data.rows.length) $('diaryAutoDraftPill').classList.remove('hidden');
-  }
-
-  function restoreAutoDraft() {
-    const d = safeParse(localStorage.getItem(STORAGE.AUTODRAFT), null);
-    if (!d) { addItemRow({}, true); return; }
-    state.editingOrderId = d.editingOrderId || null;
-    state.activeDraftId = d.activeDraftId || null;
-    $('inpPartyName').value = d.partyName || '';
-    $('inpPartyMobile').value = d.partyMobile || '';
-    $('inpPartyLocation').value = d.partyLocation || '';
-    $('inpPaymentMode').value = d.paymentMode || 'Credit';
-    $('inpRemark').value = d.remark || '';
-    $('partyDdLabel').textContent = d.partyName || 'पार्टी चुनें ▾';
-    if (state.editingOrderId) $('diaryEditPill').classList.remove('hidden');
-    $('itemsContainer').innerHTML = '';
-    if (Array.isArray(d.rows) && d.rows.length) {
-      d.rows.forEach(r => addItemRow(r, true));
-      $('diaryAutoDraftPill').classList.remove('hidden');
-    } else {
-      addItemRow({}, true);
-    }
-    recalcDiary(true);
-  }
-
-  ['inpPartyName', 'inpPartyMobile', 'inpPartyLocation', 'inpPaymentMode', 'inpRemark'].forEach(id => {
-    $(id).addEventListener('input', () => {
-      if (id === 'inpPartyName') $('partyDdLabel').textContent = $('inpPartyName').value.trim() || 'पार्टी चुनें ▾';
-      saveAutoDraft();
-    });
-  });
-
-  $('addRowBtn').addEventListener('click', () => addItemRow());
-
-  function resetDiaryForm() {
-    state.editingOrderId = null;
-    state.activeDraftId = null;
-    $('diaryEditPill').classList.add('hidden');
-    $('diaryAutoDraftPill').classList.add('hidden');
-    $('partyDdLabel').textContent = 'पार्टी चुनें ▾';
-    $('inpPartyName').value = '';
-    $('inpPartyMobile').value = '';
-    $('inpPartyLocation').value = '';
-    setDiaryBalance('');
-    $('inpPaymentMode').value = 'Credit';
-    $('inpRemark').value = '';
-    $('itemsContainer').innerHTML = '';
-    addItemRow({}, true);
-    localStorage.removeItem(STORAGE.AUTODRAFT);
-    recalcDiary(true);
-  }
-
-  $('clearDiaryBtn').addEventListener('click', async () => {
-    if ($('inpPartyName').value.trim() || collectDiaryRows().length) {
-      const ok = await askConfirm('नई एंट्री / साफ करें?', 'मौजूदा फॉर्म का डेटा साफ हो जाएगा।');
-      if (!ok) return;
-    }
-    resetDiaryForm();
-    showToast('नया ऑर्डर फॉर्म तैयार है।', '🔄');
-  });
-
-  // Save Draft
-  $('saveDraftBtn').addEventListener('click', () => {
-    const pName = $('inpPartyName').value.trim();
-    const rows = collectDiaryRows();
-    if (!pName && !rows.length) return showToast('ड्राफ्ट सेव करने के लिए पार्टी या आइटम भरें।', '⚠️');
-    const total = num2(rows.reduce((s, r) => s + r.amount, 0));
-    const draft = {
-      draftId: state.activeDraftId || ('DR_' + Date.now()),
-      company: getActiveCompany().name,
-      savedAt: formatDateTime(),
-      party: {
-        name: pName || 'बिना नाम की पार्टी',
-        mobile: $('inpPartyMobile').value.replace(/\D/g, '').slice(-10),
-        location: $('inpPartyLocation').value.trim()
-      },
-      paymentMode: $('inpPaymentMode').value,
-      remark: $('inpRemark').value.trim(),
-      rows,
-      total
-    };
-    state.activeDraftId = draft.draftId;
-    const idx = state.drafts.findIndex(d => d.draftId === draft.draftId);
-    if (idx >= 0) state.drafts[idx] = draft;
-    else state.drafts.unshift(draft);
-    persistAll();
-    saveAutoDraft();
-    showToast('ड्राफ्ट सेव हो गया!', '🗂️');
-  });
-
-  // Save Final Order + Background Sync
-  $('saveOrderBtn').addEventListener('click', async () => {
-    const pName = $('inpPartyName').value.trim();
-    if (!pName) { $('inpPartyName').focus(); return showToast('पहले पार्टी का नाम भरें।', '⚠️'); }
-    const rows = collectDiaryRows();
-    if (!rows.length) return showToast('कम से कम 1 आइटम भरें।', '⚠️');
-
-    const total = num2(rows.reduce((s, r) => s + r.amount, 0));
-    const existing = state.editingOrderId ? state.orders.find(o => o.id === state.editingOrderId) : null;
-    const order = {
-      id: existing ? existing.id : ('ORD-' + Date.now()),
-      dateKey: existing ? existing.dateKey : getLocalDateKey(0),
-      savedAt: formatDateTime(),
-      company: getActiveCompany().name,
-      staffName: state.staff ? state.staff.name : '',
-      staffMobile: state.staff ? state.staff.mobile : '',
-      party: {
-        name: pName,
-        mobile: $('inpPartyMobile').value.replace(/\D/g, '').slice(-10),
-        location: $('inpPartyLocation').value.trim()
-      },
-      paymentMode: $('inpPaymentMode').value,
-      remark: $('inpRemark').value.trim(),
-      rows,
-      total,
-      synced: false
-    };
-
-    if (existing) {
-      const idx = state.orders.findIndex(o => o.id === order.id);
-      state.orders[idx] = order;
-    } else {
-      state.orders.unshift(order);
-    }
-
-    if (state.activeDraftId) {
-      state.drafts = state.drafts.filter(d => d.draftId !== state.activeDraftId);
-    }
-
-    autoPurgeOldSyncedOrders();
-    persistAll();
-    resetDiaryForm();
-    showToast(`${order.party.name} का ऑर्डर (₹${formatINR(order.total)}) सेव हो गया!`, '✅');
-
-    const synced = await syncSingleOrder(order);
-    if (synced) showToast('Google Sheet पर लाइव सिंक हो गया!', '☁️');
-  });
-
-  // Single Party WhatsApp Share
-  function buildSingleWaText(o) {
-    const m = computeOrderTotals(o);
-    const lines = [
-      `*${o.company || getActiveCompany().name}*`,
-      `तारीख: ${formatDateDMY(o.dateKey || getLocalDateKey(0))}`,
-      '--------------------------------',
-      `पार्टी: *${o.party.name}*`
-    ];
-    if (o.party.location) lines.push(`लोकेशन: ${o.party.location}`);
-    if (o.party.mobile) lines.push(`मोबाइल: ${o.party.mobile}`);
-    if (o.paymentMode) lines.push(`पेमेंट: *${o.paymentMode}*`);
-    if (o.staffName) lines.push(`सेल्समैन: ${o.staffName}`);
-    if (o.remark) lines.push(`नोट: ${o.remark}`);
-    lines.push('--------------------------------');
-    m.rows.forEach((r, i) => {
-      const pk = r.pack ? ` (${r.pack})` : '';
-      const fr = r.free > 0 ? ` (+${r.free} Free)` : '';
-      lines.push(`${i + 1}. ${r.item}${pk} | Qty: ${r.qty}${fr} | रेट: ₹${r.netRate.toFixed(2)} = ₹${formatINR(r.amount)}`);
-    });
-    lines.push('--------------------------------');
-    lines.push(`*कुल आइटम: ${m.rows.length} | कुल टोटल: ₹${formatINR(m.partyTotal)}*`);
-    return lines.join('\n');
-  }
-
-  function openSingleWhatsApp(o) {
-    const txt = encodeURIComponent(buildSingleWaText(o));
-    const mob = (o.party.mobile || '').replace(/\D/g, '');
-    if (mob.length >= 10) {
-      window.open(`https://wa.me/91${mob.slice(-10)}?text=${txt}`, '_blank');
-    } else {
-      window.open(`https://wa.me/?text=${txt}`, '_blank');
-    }
-  }
-
-  $('waSingleBtn').addEventListener('click', () => {
-    const pName = $('inpPartyName').value.trim();
-    const rows = collectDiaryRows();
-    if (!pName || !rows.length) return showToast('पहले पार्टी का नाम और कम से कम 1 आइटम भरें।', '⚠️');
-    openSingleWhatsApp({
-      company: getActiveCompany().name,
-      dateKey: getLocalDateKey(0),
-      staffName: state.staff ? state.staff.name : '',
-      party: {
-        name: pName,
-        mobile: $('inpPartyMobile').value.replace(/\D/g, '').slice(-10),
-        location: $('inpPartyLocation').value.trim()
-      },
-      paymentMode: $('inpPaymentMode').value,
-      remark: $('inpRemark').value.trim(),
-      rows,
-      total: num2(rows.reduce((s, r) => s + r.amount, 0))
-    });
-  });
-
-  /* ============================================================================
-     TAB 3: PARTY MANAGEMENT (SMART LEDGER MASTER UPLOADER)
-  ============================================================================ */
-  const NON_PARTY_RE = /\b(BANK|LOAN|EXPENCE|EXPENSE|SALARY|AUDIT|GST|CGST|SGST|IGST|TDS|TCS|CASH|PROFIT|DISCOUNT|COMMISSION|CHARGE|FEES|INSURANCE|CREDIT CARD|DEPRICIATION|DEPRECIATION|STOCK|ROUND OFF|SUSPENCE|SUSPENSE|PURCHASE|SALES|VAT|PAYTM|PHONEPE|GOOGLE PAY|MARGPAY|FREIGHT|FRIGHT|CAPITAL|RENOVATION)\b|A\/C\b/i;
-
-  function cleanMobile(raw, fallbackName = '') {
-    const pick = str => {
-      let s = String(str ?? '').trim().replace(/\.0+$/, '');
-      let d = s.replace(/\D/g, '');
-      if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
-      if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
-      if (d.length !== 10) return '';
-      if (/^123456/.test(d) || /^(\d)\1{9}$/.test(d)) return '';
-      return /^[6-9]\d{9}$/.test(d) ? d : '';
-    };
-    const direct = pick(raw);
-    if (direct) return direct;
-    const match = String(fallbackName || '').match(/([6-9]\d{9})/);
-    return match ? pick(match[1]) : '';
-  }
-
-  function populateStationFilter() {
-    const sel = $('partyStationFilter');
-    const prev = sel.value;
-    const list = Array.from(new Set(state.parties.map(p => (p.location || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
-    sel.innerHTML = '<option value="">सभी स्टेशन / एरिया</option>' + list.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-    if (list.includes(prev)) sel.value = prev;
-  }
-
-  function renderPartyCards() {
-    const q = $('partySearchInput').value;
-    const st = $('partyStationFilter').value;
-    const filtered = state.parties.filter(p => (!st || (p.location || '').trim() === st) && matchesPartyQuery(p, q));
-    $('partyCountPill').textContent = `${filtered.length} पार्टियां`;
-
-    if (!filtered.length) {
-      $('partyCardsGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;background:#f8fbf9;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;">कोई पार्टी नहीं मिली। ऊपर से नई पार्टी जोड़ें या Excel/CSV अपलोड करें।</div>';
-      $('partyLoadMoreWrap').classList.add('hidden');
-      return;
-    }
-
-    const visible = filtered.slice(0, state.partyVisibleCount);
-    $('partyCardsGrid').innerHTML = visible.map(p => `
-      <div class="party-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-            <div style="font-weight:800;font-size:13.5px;color:var(--g-dark);word-break:break-word;">${esc(p.name)}</div>
-            ${p.balance && p.balance !== '0' ? `<span class="pill ${/cr/i.test(p.balance) ? 'pill-green' : 'pill-red'}">₹${esc(p.balance.replace(/^₹\s*/, ''))}</span>` : ''}
-          </div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">📍 ${esc(p.location || 'एरिया नहीं')}${p.code ? ' · #' + esc(p.code) : ''}</div>
-          <div style="font-size:12px;color:var(--muted);">📞 ${esc(p.mobile || 'मोबाइल नहीं')}</div>
-        </div>
-        <div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid #eef4f0;">
-          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-p-act="order" data-id="${esc(p.id)}">📝 ऑर्डर लिखें</button>
-          <button type="button" class="btn btn-gray btn-sm" data-p-act="edit" data-id="${esc(p.id)}">एडिट</button>
-          <button type="button" class="btn btn-danger-soft btn-sm" data-p-act="delete" data-id="${esc(p.id)}">डिलीट</button>
-        </div>
-      </div>
-    `).join('');
-
-    if (filtered.length > visible.length) {
-      $('partyLoadMoreWrap').classList.remove('hidden');
-      $('partyLoadMoreBtn').textContent = `और पार्टियां दिखाएं (${visible.length} / ${filtered.length})`;
-    } else {
-      $('partyLoadMoreWrap').classList.add('hidden');
-    }
-  }
-
-  $('partyLoadMoreBtn').addEventListener('click', () => { state.partyVisibleCount += state.partyPageSize; renderPartyCards(); });
-  $('partySearchInput').addEventListener('input', () => { state.partyVisibleCount = state.partyPageSize; renderPartyCards(); });
-  $('partyStationFilter').addEventListener('change', () => { state.partyVisibleCount = state.partyPageSize; renderPartyCards(); });
-
-  $('partyCardsGrid').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-p-act]');
-    if (!btn) return;
-    const p = state.parties.find(x => x.id === btn.dataset.id);
-    if (!p) return;
-
-    if (btn.dataset.pAct === 'order') {
-      $('partyDdLabel').textContent = p.name + (p.location ? ` (${p.location})` : '');
-      $('inpPartyName').value = p.name;
-      $('inpPartyMobile').value = p.mobile || '';
-      $('inpPartyLocation').value = p.location || '';
-      setDiaryBalance(p.balance || '');
-      saveAutoDraft();
-      switchTab('diary');
-      showToast(`पार्टी चुनी गई: ${p.name}`, '👥');
-    } else if (btn.dataset.pAct === 'edit') {
-      $('editPartyId').value = p.id;
-      $('editPartyName').value = p.name;
-      $('editPartyMobile').value = p.mobile || '';
-      $('editPartyLocation').value = p.location || '';
-      $('editPartyBalance').value = p.balance || '';
-      openModal('editPartyModal');
-    } else if (btn.dataset.pAct === 'delete') {
-      const ok = await askConfirm('पार्टी डिलीट करें?', `क्या आप "${p.name}" को हटाना चाहते हैं?`);
-      if (!ok) return;
-      state.parties = state.parties.filter(x => x.id !== p.id);
-      persistAll();
-      populateStationFilter();
-      renderPartyCards();
-      showToast('पार्टी हटा दी गई।', '🗑️');
-    }
-  });
-
-  $('addPartyBtn').addEventListener('click', () => {
-    const name = $('newPartyName').value.trim();
-    if (!name) return showToast('पार्टी का नाम लिखें।', '⚠️');
-    if (state.parties.some(p => p.name.toLowerCase() === name.toLowerCase())) return showToast('यह पार्टी पहले से मौजूद है।', '⚠️');
-    state.parties.unshift({
-      id: 'P_' + Date.now(),
-      name,
-      mobile: cleanMobile($('newPartyMobile').value, name),
-      location: $('newPartyLocation').value.trim(),
-      balance: $('newPartyBalance').value.trim(),
-      code: ''
-    });
-    $('newPartyName').value = '';
-    $('newPartyMobile').value = '';
-    $('newPartyLocation').value = '';
-    $('newPartyBalance').value = '';
-    persistAll();
-    populateStationFilter();
-    renderPartyCards();
-    showToast('नई पार्टी जुड़ गई!', '✅');
-  });
-
-  $('editPartyForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const p = state.parties.find(x => x.id === $('editPartyId').value);
-    if (!p) return;
-    p.name = $('editPartyName').value.trim();
-    p.mobile = cleanMobile($('editPartyMobile').value, p.name);
-    p.location = $('editPartyLocation').value.trim();
-    p.balance = $('editPartyBalance').value.trim();
-    persistAll();
-    populateStationFilter();
-    renderPartyCards();
-    closeModal('editPartyModal');
-    showToast('पार्टी अपडेट हो गई!', '✅');
-  });
-
-  $('clearPartiesBtn').addEventListener('click', async () => {
-    if (!state.parties.length) return showToast('पार्टी लिस्ट पहले से खाली है।', 'ℹ️');
-    const ok = await askConfirm('सभी पार्टियां साफ करें?', `सभी ${state.parties.length} पार्टियां हट जाएंगी।`);
-    if (!ok) return;
-    state.parties = [];
-    persistAll();
-    populateStationFilter();
-    renderPartyCards();
-    showToast('सभी पार्टियां साफ हो गईं।', '🗑️');
-  });
-
-  $('sampleCsvBtn').addEventListener('click', () => {
-    const csv = [
-      'Party Name,Mobile,Location',
-      'Sharma Kirana Store,9876543210,Nokha',
-      'Hari Om Kirana Store,9001917123,Lalgarh',
-      'Mahadev Traders,9829011223,Deshnok'
-    ].join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'gautam_agencies_party_sample.csv';
-    a.click();
-  });
-
-  $('uploadPartyBtn').addEventListener('click', async () => {
-    const f = $('partyFileInput').files[0];
-    if (!f) return showToast('पहले Excel या CSV फाइल चुनें।', '⚠️');
-    if (typeof XLSX === 'undefined') return showToast('Excel लाइब्रेरी लोड हो रही है, कृपया 2 सेकंड बाद प्रयास करें।', '⚠️');
-
+function handlePartyFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
     try {
-      const buf = await f.arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-      if (!grid.length) return showToast('फाइल खाली है।', '⚠️');
+      let rows = [];
+      if (typeof XLSX !== 'undefined') {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      } else {
+        const text = new TextDecoder().decode(e.target.result);
+        rows = text.split(/\r?\n/).map(line => line.split(','));
+      }
 
-      const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9₹]/g, '');
-      const nameKeys = ['ledgername', 'partyname', 'name', 'party', 'customername', 'accountname'];
-      const locKeys = ['station', 'location', 'area', 'city', 'route'];
-      const addrKeys = ['address', 'addr'];
-      const mobKeys = ['contactno', 'mobile', 'mobileno', 'phone', 'contact', 'whatsapp'];
-      const codeKeys = ['ledgercode', 'code', 'partycode'];
-      const balKeys = ['₹balance', 'balance', 'closingbalance'];
-
-      let hRow = -1, isLedger = false;
-      const col = { name: -1, loc: -1, addr: -1, mob: -1, code: -1, bal: -1 };
-      for (let r = 0; r < Math.min(15, grid.length); r++) {
-        const normed = (grid[r] || []).map(norm);
-        const idx = normed.findIndex(v => nameKeys.includes(v));
-        if (idx !== -1) {
-          hRow = r;
-          col.name = idx;
-          col.loc = normed.findIndex(v => locKeys.includes(v));
-          col.addr = normed.findIndex(v => addrKeys.includes(v));
-          col.mob = normed.findIndex(v => mobKeys.includes(v));
-          col.code = normed.findIndex(v => codeKeys.includes(v));
-          col.bal = normed.findIndex(v => balKeys.includes(v));
-          isLedger = normed.includes('ledgername') || normed.includes('ledgercode') || normed.includes('station');
+      // Find header row or best columns
+      let headerIdx = -1;
+      let nameCol = -1, locCol = -1, mobCol = -1;
+      for (let i = 0; i < Math.min(rows.length, 25); i++) {
+        const r = rows[i].map(c => String(c || '').toLowerCase().trim());
+        const nIdx = r.findIndex(c => c.includes('party') || c.includes('ledger') || c.includes('account') || c === 'name' || c.includes('customer'));
+        if (nIdx !== -1) {
+          headerIdx = i;
+          nameCol = nIdx;
+          locCol = r.findIndex(c => c.includes('city') || c.includes('station') || c.includes('area') || c.includes('address') || c.includes('route') || c.includes('place') || c.includes('location'));
+          mobCol = r.findIndex(c => c.includes('mobile') || c.includes('phone') || c.includes('contact') || c.includes('tel'));
           break;
         }
       }
-      if (hRow === -1) return showToast('फाइल में Party Name या ledgerName कॉलम नहीं मिला।', '⚠️');
 
-      const smart = $('smartFilterChk').checked;
-      const byName = new Map();
-      const byCode = new Map();
-      state.parties.forEach(p => {
-        byName.set(p.name.toLowerCase(), p);
-        if (p.code) byCode.set(String(p.code).toLowerCase(), p);
-      });
+      if (nameCol === -1) {
+        // Heuristic: pick first text-heavy column
+        nameCol = 0;
+        if (rows.length > 2 && String(rows[2][0] || '').match(/^\d+$/)) nameCol = 1;
+      }
 
-      let added = 0, updated = 0, skipped = 0;
-      for (let i = hRow + 1; i < grid.length; i++) {
-        const row = grid[i];
-        if (!Array.isArray(row)) continue;
-        const rawName = String(row[col.name] ?? '').trim();
-        if (!rawName || /^(grand\s*total|total)$/i.test(rawName)) continue;
+      const existingMap = new Map();
+      state.parties.forEach(p => existingMap.set(p.name.toLowerCase().trim(), p));
 
-        const station = col.loc >= 0 ? String(row[col.loc] ?? '').trim() : '';
-        const addr = col.addr >= 0 ? String(row[col.addr] ?? '').trim() : '';
-        const rawMob = col.mob >= 0 ? String(row[col.mob] ?? '').trim() : '';
-        const code = col.code >= 0 ? String(row[col.code] ?? '').trim() : '';
-        const bal = col.bal >= 0 ? String(row[col.bal] ?? '').trim() : '';
+      let added = 0, skipped = 0;
+      const startRow = headerIdx >= 0 ? headerIdx + 1 : 0;
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+        let name = String(r[nameCol] || '').replace(/\s+/g, ' ').trim();
+        if (isNonPartyName(name)) { skipped++; continue; }
 
-        const mobile = cleanMobile(rawMob, rawName);
-        const location = station || addr;
+        let loc = locCol >= 0 ? String(r[locCol] || '').replace(/\s+/g, ' ').trim() : '';
+        let mob = mobCol >= 0 ? cleanPhone(r[mobCol]) : '';
 
-        if (smart) {
-          if (NON_PARTY_RE.test(rawName)) { skipped++; continue; }
-          if (isLedger && !station && !mobile) { skipped++; continue; }
+        // Scan other columns for phone if not found
+        if (!mob) {
+          for (let c = 0; c < r.length; c++) {
+            if (c === nameCol) continue;
+            const found = cleanPhone(r[c]);
+            if (found) { mob = found; break; }
+          }
         }
 
-        const existing = (code && byCode.get(code.toLowerCase())) || byName.get(rawName.toLowerCase());
-        if (existing) {
-          existing.name = rawName;
-          if (location) existing.location = location;
-          if (mobile) existing.mobile = mobile;
-          if (code) existing.code = code;
-          if (bal) existing.balance = bal;
-          updated++;
-        } else {
-          const np = { id: 'P_' + Date.now() + '_' + i, name: rawName, mobile, location, code, balance: bal };
-          state.parties.push(np);
-          byName.set(rawName.toLowerCase(), np);
-          if (code) byCode.set(code.toLowerCase(), np);
+        const key = name.toLowerCase();
+        if (!existingMap.has(key)) {
+          const obj = { name, location: loc, mobile: mob };
+          existingMap.set(key, obj);
+          state.parties.push(obj);
           added++;
+        } else {
+          const ex = existingMap.get(key);
+          if (!ex.location && loc) ex.location = loc;
+          if (!ex.mobile && mob) ex.mobile = mob;
         }
       }
 
-      persistAll();
-      state.partyVisibleCount = state.partyPageSize;
-      populateStationFilter();
-      renderPartyCards();
-      $('partyFileInput').value = '';
-      showToast(`${added + updated} पार्टियां अपलोड हुईं (${added} नई, ${updated} अपडेट), ${skipped} गैर-पार्टी लेजर हटाए गए।`, '✅');
-    } catch {
-      showToast('फाइल पढ़ने में त्रुटि हुई। सही Excel/CSV फाइल चुनें।', '⚠️');
+      state.parties.sort((a, b) => a.name.localeCompare(b.name));
+      persistParties();
+      renderPartyManageList();
+      showToast(`✅ ${added} नई पार्टियाँ जुड़ीं (${skipped} गैर-पार्टी/डमी हटे)`);
+    } catch (err) {
+      showToast('❌ फाइल पढ़ने में त्रुटि: ' + err.message);
     }
-  });
+    event.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
 
-  /* ============================================================================
-     TAB 4: DRAFTS
-  ============================================================================ */
-  $('draftNewBtn').addEventListener('click', () => switchTab('diary'));
+function openAddPartyModal(idx) {
+  document.getElementById('editPartyIdx').value = (idx != null) ? idx : '';
+  if (idx != null && state.parties[idx]) {
+    const p = state.parties[idx];
+    document.getElementById('partyModalTitle').textContent = '✏️ पार्टी एडिट करें';
+    document.getElementById('pmName').value = p.name || '';
+    document.getElementById('pmLocation').value = p.location || '';
+    document.getElementById('pmMobile').value = p.mobile || '';
+  } else {
+    document.getElementById('partyModalTitle').textContent = '🏪 नई पार्टी जोड़ें';
+    document.getElementById('pmName').value = '';
+    document.getElementById('pmLocation').value = '';
+    document.getElementById('pmMobile').value = '';
+  }
+  openModal('partyModal');
+}
 
-  function renderDrafts() {
-    if (!state.drafts.length) {
-      $('draftsList').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;background:#f8fbf9;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;">अभी कोई ड्राफ्ट सेव नहीं है।</div>';
-      return;
+function saveManualParty() {
+  const name = document.getElementById('pmName').value.trim();
+  const location = document.getElementById('pmLocation').value.trim();
+  const mobile = cleanPhone(document.getElementById('pmMobile').value);
+  if (!name) { showToast('पार्टी का नाम लिखें'); return; }
+  const idxStr = document.getElementById('editPartyIdx').value;
+  if (idxStr !== '') {
+    state.parties[Number(idxStr)] = { name, location, mobile };
+  } else {
+    state.parties.push({ name, location, mobile });
+  }
+  state.parties.sort((a, b) => a.name.localeCompare(b.name));
+  persistParties();
+  renderPartyManageList();
+  closeTopModal();
+  showToast('पार्टी सेव हो गई');
+}
+
+function deleteParty(idx) {
+  if (!confirm('क्या इस पार्टी को लिस्ट से हटाना है?')) return;
+  state.parties.splice(idx, 1);
+  persistParties();
+  renderPartyManageList();
+}
+
+function renderPartyManageList() {
+  document.getElementById('partyCountBadge').textContent = state.parties.length + ' पार्टी';
+  const q = (document.getElementById('partyManageSearch').value || '').trim().toLowerCase();
+  const list = state.parties.map((p, idx) => ({ ...p, idx })).filter(p =>
+    p.name.toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q) || (p.mobile || '').includes(q)
+  );
+  const box = document.getElementById('partyManageList');
+  if (!list.length) {
+    box.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px; font-size:13px;">कोई पार्टी सेव नहीं है। ऊपर Excel अपलोड करें या नई पार्टी जोड़ें।</div>`;
+    return;
+  }
+  box.innerHTML = list.slice(0, 150).map(p => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; border-bottom:1px solid #f1f5f9;">
+      <div style="min-width:0;">
+        <div style="font-weight:700; font-size:13px;">${escHtml(p.name)}</div>
+        <div style="font-size:11px; color:#64748b;">${p.location ? '📍 ' + escHtml(p.location) : ''} ${p.mobile ? ' · 📞 ' + escHtml(p.mobile) : ''}</div>
+      </div>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button class="btn btn-secondary btn-sm" onclick="openAddPartyModal(${p.idx})">✏️</button>
+        <button class="btn btn-red btn-sm" onclick="deleteParty(${p.idx})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function exportPartiesExcel() {
+  if (!state.parties.length) { showToast('कोई पार्टी सेव नहीं है'); return; }
+  if (typeof XLSX === 'undefined') { showToast('Excel लाइब्रेरी लोड नहीं हुई'); return; }
+  const ws = XLSX.utils.json_to_sheet(state.parties.map((p, i) => ({
+    'Sr.': i + 1, 'Party Name': p.name, 'Location': p.location || '', 'Mobile': p.mobile || ''
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Parties');
+  XLSX.writeFile(wb, 'Party_List.xlsx');
+}
+
+// ==================== ORDER DIARY ITEMS & CALCULATION ====================
+function createEmptyRow() {
+  return { item: '', pack: '', qty: '', free: '', mrp: '', margin: '', scheme: '', netRate: '', amount: 0, manualNet: false };
+}
+
+function calcRow(r, fromField) {
+  const qty = Number(r.qty) || 0;
+  const mrp = Number(r.mrp) || 0;
+  const margin = Number(r.margin) || 0;
+  const scheme = Number(r.scheme) || 0;
+
+  if (fromField === 'netRate') {
+    r.manualNet = true;
+  } else if (fromField === 'mrp' || fromField === 'margin' || fromField === 'scheme') {
+    r.manualNet = false;
+    if (mrp > 0) {
+      // Exact formula: MRP / (1 + Margin%) then flat Scheme% deduction
+      const afterMargin = mrp / (1 + (margin / 100));
+      const net = afterMargin * (1 - (scheme / 100));
+      r.netRate = Number(net.toFixed(2));
+    } else if (fromField === 'mrp' && !r.mrp) {
+      r.netRate = '';
     }
-    $('draftsList').innerHTML = state.drafts.map(d => `
-      <div class="order-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-        <div style="display:flex;justify-content:space-between;gap:8px;">
-          <div>
-            <div style="font-weight:800;color:var(--g-dark);">${esc(d.party.name)} <span class="pill pill-green">${esc(d.company || '')}</span></div>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">📍 ${esc(d.party.location || '-')} · 🕒 ${esc(d.savedAt)}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-weight:800;font-size:15px;color:var(--g-mid);">₹${formatINR(d.total)}</div>
-            <div style="font-size:11px;color:var(--muted);">${d.rows.length} आइटम</div>
-          </div>
+  }
+  const netNum = Number(r.netRate) || 0;
+  r.amount = Number((qty * netNum).toFixed(2));
+}
+
+function renderItems() {
+  const cont = document.getElementById('itemsContainer');
+  cont.innerHTML = state.rows.map((r, i) => `
+    <div class="item-card" data-row="${i}">
+      <div class="item-top">
+        <span class="item-sr">आइटम #${i + 1}</span>
+        ${state.rows.length > 1 ? `<button class="item-del" onclick="removeItemRow(${i})">✕ हटाएँ</button>` : ''}
+      </div>
+      <div class="item-grid-name">
+        <div>
+          <label class="fld-lbl">आइटम का नाम *</label>
+          <input type="text" list="itemHistoryList" value="${escHtml(r.item)}" placeholder="जैसे: Good Day 10 / Sam Tea"
+                 oninput="onRowInput(${i}, 'item', this.value)">
         </div>
-        <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid #eef4f0;">
-          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-dr-act="open" data-id="${esc(d.draftId)}">✏️ खोलें / पूरा करें</button>
-          <button type="button" class="btn btn-danger-soft btn-sm" data-dr-act="del" data-id="${esc(d.draftId)}">🗑️ डिलीट</button>
+        <div>
+          <label class="fld-lbl">पैक / यूनिट</label>
+          <input type="text" value="${escHtml(r.pack)}" placeholder="250g / Ctn"
+                 oninput="onRowInput(${i}, 'pack', this.value)">
         </div>
       </div>
-    `).join('');
-  }
-
-  $('draftsList').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-dr-act]');
-    if (!btn) return;
-    const id = btn.dataset.id;
-    if (btn.dataset.drAct === 'open') {
-      const d = state.drafts.find(x => x.draftId === id);
-      if (!d) return;
-      const comp = state.companies.find(c => c.name === d.company);
-      if (comp) { state.activeCompanyId = comp.id; renderCompanyDropdown(); }
-      state.activeDraftId = d.draftId;
-      state.editingOrderId = null;
-      $('diaryEditPill').classList.add('hidden');
-      const pName = d.party.name === 'बिना नाम की पार्टी' ? '' : d.party.name;
-      $('inpPartyName').value = pName;
-      $('partyDdLabel').textContent = pName || 'पार्टी चुनें ▾';
-      $('inpPartyMobile').value = d.party.mobile || '';
-      $('inpPartyLocation').value = d.party.location || '';
-      setDiaryBalance('');
-      $('inpPaymentMode').value = d.paymentMode || 'Credit';
-      $('inpRemark').value = d.remark || '';
-      $('itemsContainer').innerHTML = '';
-      if (d.rows.length) d.rows.forEach(r => addItemRow(r, true));
-      else addItemRow({}, true);
-      recalcDiary();
-      switchTab('diary');
-    } else if (btn.dataset.drAct === 'del') {
-      const ok = await askConfirm('ड्राफ्ट डिलीट करें?', 'क्या आप यह ड्राफ्ट हटाना चाहते हैं?');
-      if (!ok) return;
-      state.drafts = state.drafts.filter(x => x.draftId !== id);
-      if (state.activeDraftId === id) state.activeDraftId = null;
-      persistAll();
-      renderDrafts();
-      showToast('ड्राफ्ट हटा दिया गया।', '🗑️');
-    }
-  });
-
-  /* ============================================================================
-     TAB 5: SAVED ORDERS, BULK WHATSAPP GROUP, PDF & EXCEL
-  ============================================================================ */
-  function populateSavedPartyFilter() {
-    const sel = $('savedPartyFilter');
-    const prev = sel.value;
-    const names = Array.from(new Set(state.orders.map(o => o.party.name).filter(Boolean))).sort();
-    sel.innerHTML = '<option value="">सभी पार्टियां</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-    if (names.includes(prev)) sel.value = prev;
-  }
-
-  function getFilteredSaved() {
-    const dVal = $('savedDateFilter').value;
-    const pVal = $('savedPartyFilter').value;
-    return state.orders.filter(o => (!dVal || o.dateKey === dVal) && (!pVal || o.party.name === pVal));
-  }
-
-  function getBatchOrders() {
-    const filtered = getFilteredSaved();
-    const checked = filtered.filter(o => state.selectedOrderIds.has(o.id));
-    return checked.length ? checked : filtered;
-  }
-
-  function renderSavedOrders() {
-    const list = getFilteredSaved();
-    const checked = list.filter(o => state.selectedOrderIds.has(o.id));
-    $('savedSelCounter').textContent = `${checked.length} / ${list.length} चुने गए`;
-    $('selectAllSavedChk').checked = list.length > 0 && checked.length === list.length;
-    $('selectAllSavedChk').indeterminate = checked.length > 0 && checked.length < list.length;
-
-    if (!list.length) {
-      $('savedOrdersList').innerHTML = '<div style="text-align:center;padding:24px;background:#f8fbf9;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;">कोई सेव ऑर्डर नहीं मिला।</div>';
-      return;
-    }
-
-    $('savedOrdersList').innerHTML = list.map(o => {
-      const m = computeOrderTotals(o);
-      const isSel = state.selectedOrderIds.has(o.id);
-      const preview = m.rows.slice(0, 3).map(r => `${esc(r.item)} (${r.qty}${r.free > 0 ? `+${r.free}F` : ''} × ₹${r.netRate.toFixed(2)})`).join(' · ');
-      return `
-        <div class="order-card ${isSel ? 'selected' : ''}">
-          <div style="display:flex;align-items:flex-start;gap:10px;">
-            <input type="checkbox" class="chk-box" style="margin-top:3px;" data-sel-id="${esc(o.id)}" ${isSel ? 'checked' : ''}>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
-                <div>
-                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                    <span style="font-weight:800;font-size:14.5px;color:var(--g-dark);">${esc(o.party.name)}</span>
-                    <span class="pill pill-green">🏢 ${esc(o.company || getActiveCompany().name)}</span>
-                    <span class="pill ${o.synced ? 'pill-green' : 'pill-amber'}">${o.synced ? '☁️ Synced' : '⏳ Pending'}</span>
-                  </div>
-                  <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">
-                    📍 ${esc(o.party.location || '-')} · 📞 ${esc(o.party.mobile || '-')} · 🕒 ${esc(o.savedAt)}
-                  </div>
-                </div>
-                <div style="text-align:right;">
-                  <div style="font-weight:800;font-size:16.5px;color:var(--g-mid);">₹${formatINR(m.partyTotal)}</div>
-                  <div style="font-size:11px;color:var(--muted);">${m.rows.length} आइटम · Qty ${m.totalQty}${m.totalFree > 0 ? `+${m.totalFree}F` : ''}</div>
-                </div>
-              </div>
-              <div style="margin-top:8px;padding:7px 9px;background:#f8fbf9;border:1px solid #e7f0ea;border-radius:8px;font-size:11.5px;color:#3d5548;">
-                ${preview}${m.rows.length > 3 ? ` +${m.rows.length - 3} और` : ''}
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #eef4f0;">
-                <button type="button" class="btn btn-soft btn-sm" data-sv-act="edit" data-id="${esc(o.id)}">✏️ खोलें / एडिट</button>
-                <button type="button" class="btn btn-wa btn-sm" data-sv-act="wa" data-id="${esc(o.id)}">💬 WhatsApp पार्टी</button>
-                <button type="button" class="btn btn-pdf btn-sm" data-sv-act="pdf" data-id="${esc(o.id)}">📄 PDF स्लिप</button>
-                <button type="button" class="btn btn-danger-soft btn-sm" style="margin-left:auto;" data-sv-act="del" data-id="${esc(o.id)}">🗑️ डिलीट</button>
-              </div>
-            </div>
-          </div>
+      <div class="item-grid-num">
+        <div>
+          <label class="fld-lbl">Qty *</label>
+          <input type="number" step="any" inputmode="decimal" value="${r.qty}" placeholder="0"
+                 oninput="onRowInput(${i}, 'qty', this.value)">
         </div>
-      `;
-    }).join('');
-  }
-
-  function loadOrderIntoDiary(orderId) {
-    const o = state.orders.find(x => x.id === orderId);
-    if (!o) return;
-    const comp = state.companies.find(c => c.name === o.company);
-    if (comp) { state.activeCompanyId = comp.id; renderCompanyDropdown(); }
-    state.editingOrderId = o.id;
-    state.activeDraftId = null;
-    $('diaryEditPill').classList.remove('hidden');
-    $('inpPartyName').value = o.party.name || '';
-    $('partyDdLabel').textContent = o.party.name || 'पार्टी चुनें ▾';
-    $('inpPartyMobile').value = o.party.mobile || '';
-    $('inpPartyLocation').value = o.party.location || '';
-    setDiaryBalance('');
-    $('inpPaymentMode').value = o.paymentMode || 'Credit';
-    $('inpRemark').value = o.remark || '';
-    $('itemsContainer').innerHTML = '';
-    (o.rows || []).forEach(r => addItemRow(r, true));
-    if (!$('itemsContainer').children.length) addItemRow({}, true);
-    recalcDiary(true);
-    switchTab('diary');
-    showToast('ऑर्डर एडिट के लिए खुल गया।', '✏️');
-  }
-
-  $('savedDateFilter').addEventListener('change', renderSavedOrders);
-  $('savedPartyFilter').addEventListener('change', renderSavedOrders);
-  $('savedAllDatesBtn').addEventListener('click', () => { $('savedDateFilter').value = ''; renderSavedOrders(); });
-
-  $('selectAllSavedChk').addEventListener('change', e => {
-    const list = getFilteredSaved();
-    if (e.target.checked) list.forEach(o => state.selectedOrderIds.add(o.id));
-    else list.forEach(o => state.selectedOrderIds.delete(o.id));
-    renderSavedOrders();
-  });
-
-  $('savedOrdersList').addEventListener('change', e => {
-    const chk = e.target.closest('[data-sel-id]');
-    if (!chk) return;
-    if (chk.checked) state.selectedOrderIds.add(chk.dataset.selId);
-    else state.selectedOrderIds.delete(chk.dataset.selId);
-    renderSavedOrders();
-  });
-
-  $('savedOrdersList').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-sv-act]');
-    if (!btn) return;
-    const id = btn.dataset.id;
-    if (btn.dataset.svAct === 'edit') loadOrderIntoDiary(id);
-    else if (btn.dataset.svAct === 'wa') {
-      const o = state.orders.find(x => x.id === id);
-      if (o) openSingleWhatsApp(o);
-    } else if (btn.dataset.svAct === 'pdf') {
-      const o = state.orders.find(x => x.id === id);
-      if (o) downloadPdfBatch([o], `Order_${o.party.name.replace(/\s+/g, '_')}_${o.dateKey}.pdf`);
-    } else if (btn.dataset.svAct === 'del') {
-      const ok = await askConfirm('ऑर्डर डिलीट करें?', 'यह ऑर्डर फोन की लिस्ट से हट जाएगा।');
-      if (!ok) return;
-      state.orders = state.orders.filter(x => x.id !== id);
-      state.selectedOrderIds.delete(id);
-      persistAll();
-      populateSavedPartyFilter();
-      renderSavedOrders();
-      showToast('ऑर्डर डिलीट हो गया।', '🗑️');
-    }
-  });
-
-  // EXACT WHATSAPP GROUP SHARE FORMAT
-  $('waGroupBtn').addEventListener('click', () => {
-    const batch = getBatchOrders();
-    if (!batch.length) return showToast('भेजने के लिए कोई ऑर्डर नहीं है।', '⚠️');
-
-    const todayKey = getLocalDateKey(0);
-    const fDate = $('savedDateFilter').value;
-    const uniqDates = Array.from(new Set(batch.map(o => o.dateKey).filter(Boolean)));
-    const headDateKey = fDate || (uniqDates.length === 1 ? uniqDates[0] : todayKey);
-    const headDateStr = formatDateDMY(headDateKey);
-    const summaryPrefix = headDateKey === todayKey ? 'आज के' : `${headDateStr} के`;
-
-    const groups = new Map();
-    batch.forEach(o => {
-      const f = o.company || getActiveCompany().name;
-      if (!groups.has(f)) groups.set(f, []);
-      groups.get(f).push(o);
-    });
-
-    const lines = [];
-    if (groups.size === 1) {
-      const onlyFirm = Array.from(groups.keys())[0];
-      lines.push(`*${onlyFirm} — ग्रुप ऑर्डर समरी*`);
-      lines.push(`तारीख: ${headDateStr}`);
-      lines.push('--------------------------------');
-    } else {
-      lines.push('*ग्रुप ऑर्डर समरी*');
-      lines.push(`तारीख: ${headDateStr}`);
-      lines.push('--------------------------------');
-    }
-
-    let grandTotal = 0;
-    let idx = 0;
-    groups.forEach((orders, firmName) => {
-      if (groups.size > 1) lines.push(`\n*🏢 ${firmName}*`);
-      orders.forEach(o => {
-        idx++;
-        const m = computeOrderTotals(o);
-        grandTotal = num2(grandTotal + m.partyTotal);
-        const loc = o.party.location ? ` (${o.party.location})` : '';
-        lines.push(`${idx}. *${o.party.name}*${loc}`);
-        m.rows.forEach(r => {
-          const pk = r.pack ? ` (${r.pack})` : '';
-          const fr = r.free > 0 ? ` (+${r.free} Free)` : '';
-          lines.push(`   • ${r.item}${pk} | Qty: ${r.qty}${fr} | रेट: ₹${r.netRate.toFixed(2)} = ₹${formatINR(r.amount)}`);
-        });
-        lines.push(`   *पार्टी टोटल: ₹${formatINR(m.partyTotal)}*`);
-      });
-    });
-
-    lines.push('--------------------------------');
-    lines.push(`*कुल ऑर्डर: ${batch.length} | कुल टोटल: ₹${formatINR(grandTotal)}*`);
-    lines.push(`*समरी:* ${summaryPrefix} ${batch.length} बिलों की कुल सेल ₹${formatINR(grandTotal)} है।`);
-
-    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
-  });
-
-  // PDF Export
-  function downloadPdfBatch(orders, filename) {
-    if (!orders.length) return showToast('PDF के लिए कोई ऑर्डर नहीं है।', '⚠️');
-    const grand = num2(orders.reduce((s, o) => s + computeOrderTotals(o).partyTotal, 0));
-    const blocks = orders.map((o, idx) => {
-      const m = computeOrderTotals(o);
-      const rowsHtml = m.rows.map((r, i) => `
-        <tr>
-          <td style="border:1px solid #d8ede1;padding:5px;text-align:center;">${i + 1}</td>
-          <td style="border:1px solid #d8ede1;padding:5px;font-weight:600;">${esc(r.item)} ${r.pack ? `(${esc(r.pack)})` : ''}</td>
-          <td style="border:1px solid #d8ede1;padding:5px;text-align:center;">${r.qty}${r.free > 0 ? `+${r.free}F` : ''}</td>
-          <td style="border:1px solid #d8ede1;padding:5px;text-align:right;">₹${r.netRate.toFixed(2)}</td>
-          <td style="border:1px solid #d8ede1;padding:5px;text-align:right;font-weight:700;">₹${formatINR(r.amount)}</td>
-        </tr>
-      `).join('');
-      return `
-        <div style="margin-bottom:14px;page-break-inside:avoid;">
-          <div style="background:#eef7f2;border:1px solid #b3dcc6;border-radius:8px;padding:8px 10px;margin-bottom:5px;display:flex;justify-content:space-between;">
-            <div>
-              <div style="font-weight:800;color:#0e5133;font-size:13px;">${idx + 1}. ${esc(o.party.name)} (${esc(o.company || '')})</div>
-              <div style="font-size:10px;color:#4b5563;">लोकेशन: ${esc(o.party.location || '-')} | मो.: ${esc(o.party.mobile || '-')} | पेमेंट: ${esc(o.paymentMode || 'Credit')}</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800;color:#146c43;font-size:13px;">₹${formatINR(m.partyTotal)}</div>
-              <div style="font-size:9.5px;color:#6b7280;">${esc(formatDateDMY(o.dateKey))}</div>
-            </div>
-          </div>
-          <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
-            <thead>
-              <tr style="background:#146c43;color:#fff;">
-                <th style="padding:5px;border:1px solid #146c43;">#</th>
-                <th style="padding:5px;border:1px solid #146c43;text-align:left;">आइटम</th>
-                <th style="padding:5px;border:1px solid #146c43;">Qty</th>
-                <th style="padding:5px;border:1px solid #146c43;text-align:right;">नेट रेट</th>
-                <th style="padding:5px;border:1px solid #146c43;text-align:right;">अमाउंट</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
+        <div>
+          <label class="fld-lbl">Free</label>
+          <input type="number" step="any" inputmode="decimal" value="${r.free}" placeholder="0"
+                 oninput="onRowInput(${i}, 'free', this.value)">
         </div>
-      `;
-    }).join('');
-
-    const html = `
-      <div style="font-family:'Noto Sans Devanagari',sans-serif;padding:10px;color:#162e23;">
-        <div style="background:#0e5133;color:#fff;padding:12px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:16px;font-weight:800;">ORDER DIARY REPORT</div>
-            <div style="font-size:10.5px;">कुल ऑर्डर: ${orders.length}</div>
-          </div>
-          <div style="text-align:right;font-size:15px;font-weight:800;">कुल टोटल: ₹${formatINR(grand)}</div>
+        <div>
+          <label class="fld-lbl">MRP ₹</label>
+          <input type="number" step="any" inputmode="decimal" value="${r.mrp}" placeholder="0"
+                 oninput="onRowInput(${i}, 'mrp', this.value)">
         </div>
-        ${blocks}
+        <div>
+          <label class="fld-lbl">Margin %</label>
+          <input type="number" step="any" inputmode="decimal" value="${r.margin}" placeholder="0"
+                 oninput="onRowInput(${i}, 'margin', this.value)">
+        </div>
       </div>
-    `;
+      <div class="item-grid-rate">
+        <div>
+          <label class="fld-lbl">Scheme %</label>
+          <input type="number" step="any" inputmode="decimal" value="${r.scheme}" placeholder="0"
+                 oninput="onRowInput(${i}, 'scheme', this.value)">
+        </div>
+        <div>
+          <label class="fld-lbl">Net Rate ₹ (हमेशा खुला)</label>
+          <input type="number" step="any" inputmode="decimal" class="net-rate-input" id="netRate_${i}"
+                 value="${r.netRate}" placeholder="0.00"
+                 oninput="onRowInput(${i}, 'netRate', this.value)">
+        </div>
+        <div>
+          <label class="fld-lbl">अमाउंट ₹</label>
+          <div class="amt-box" id="rowAmt_${i}">₹${Number(r.amount || 0).toFixed(2)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  updateFormTotals();
+}
 
-    if (typeof html2pdf === 'undefined') {
-      const w = window.open('', '_blank');
-      if (w) { w.document.write(html); w.document.close(); w.print(); }
+function onRowInput(idx, field, val) {
+  const r = state.rows[idx];
+  if (!r) return;
+  r[field] = val;
+  calcRow(r, field);
+  if (field !== 'netRate') {
+    const netEl = document.getElementById('netRate_' + idx);
+    if (netEl && (field === 'mrp' || field === 'margin' || field === 'scheme')) {
+      netEl.value = r.netRate;
+    }
+  }
+  const amtEl = document.getElementById('rowAmt_' + idx);
+  if (amtEl) amtEl.textContent = '₹' + Number(r.amount || 0).toFixed(2);
+  updateFormTotals();
+  saveDraft();
+}
+
+function addItemRow() {
+  state.rows.push(createEmptyRow());
+  renderItems();
+  saveDraft();
+}
+
+function removeItemRow(idx) {
+  if (state.rows.length <= 1) return;
+  state.rows.splice(idx, 1);
+  renderItems();
+  saveDraft();
+}
+
+function updateFormTotals() {
+  const validRows = state.rows.filter(r => String(r.item || '').trim() || Number(r.qty) > 0);
+  const totalQty = state.rows.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+  const grandTotal = state.rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  document.getElementById('formItemCount').textContent = validRows.length;
+  document.getElementById('formTotalQty').textContent = totalQty;
+  document.getElementById('formGrandTotal').textContent = fmtMoney(grandTotal);
+  updateStaffUI();
+}
+
+function renderItemHistoryDatalist() {
+  const dl = document.getElementById('itemHistoryList');
+  dl.innerHTML = state.itemHistory.slice(0, 120).map(it => `<option value="${escHtml(it)}"></option>`).join('');
+}
+
+// ==================== DRAFT AUTO-SAVE ====================
+function saveDraft() {
+  const draft = {
+    dateKey: document.getElementById('orderDate').value || todayKey(),
+    paymentMode: document.getElementById('paymentMode').value || 'Credit',
+    remark: document.getElementById('orderRemark').value || '',
+    selectedParty: state.selectedParty,
+    isOtherParty: state.isOtherParty,
+    otherName: document.getElementById('otherName').value || '',
+    otherLocation: document.getElementById('otherLocation').value || '',
+    otherMobile: document.getElementById('otherMobile').value || '',
+    editingOrderId: state.editingOrderId,
+    rows: state.rows
+  };
+  localStorage.setItem(KEYS.DRAFT, JSON.stringify(draft));
+}
+
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEYS.DRAFT) || 'null');
+    if (d) {
+      document.getElementById('orderDate').value = d.dateKey || todayKey();
+      document.getElementById('paymentMode').value = d.paymentMode || 'Credit';
+      document.getElementById('orderRemark').value = d.remark || '';
+      state.selectedParty = d.selectedParty || null;
+      state.isOtherParty = !!d.isOtherParty;
+      document.getElementById('otherName').value = d.otherName || '';
+      document.getElementById('otherLocation').value = d.otherLocation || '';
+      document.getElementById('otherMobile').value = d.otherMobile || '';
+      state.editingOrderId = d.editingOrderId || null;
+      if (state.selectedParty) document.getElementById('partySearchInput').value = state.selectedParty.name || '';
+      state.rows = (Array.isArray(d.rows) && d.rows.length) ? d.rows : [createEmptyRow()];
+      updatePartySelectionUI();
+      updateEditBanner();
+      renderItems();
       return;
     }
-    const wrap = document.createElement('div');
-    wrap.innerHTML = html;
-    showToast('PDF बन रही है...', '📄');
-    html2pdf().set({
-      margin: 8,
-      filename,
-      image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    }).from(wrap).save().then(() => showToast('PDF डाउनलोड हो गई!', '✅')).catch(() => showToast('PDF बनाने में समस्या हुई।', '⚠️'));
+  } catch(e) {}
+  resetOrderForm(false);
+}
+
+function resetOrderForm(clearDraftStorage = true) {
+  document.getElementById('orderDate').value = todayKey();
+  document.getElementById('paymentMode').value = 'Credit';
+  document.getElementById('orderRemark').value = '';
+  document.getElementById('partySearchInput').value = '';
+  document.getElementById('otherName').value = '';
+  document.getElementById('otherLocation').value = '';
+  document.getElementById('otherMobile').value = '';
+  state.selectedParty = null;
+  state.isOtherParty = false;
+  state.editingOrderId = null;
+  state.rows = [createEmptyRow()];
+  updatePartySelectionUI();
+  updateEditBanner();
+  renderItems();
+  if (clearDraftStorage) localStorage.removeItem(KEYS.DRAFT);
+}
+
+function startNewOrder() {
+  if (!state.staff.name) { openStaffModal(true); return; }
+  switchTab('order');
+}
+
+function updateEditBanner() {
+  const b = document.getElementById('editModeBanner');
+  if (state.editingOrderId) {
+    b.style.display = 'block';
+    document.getElementById('editOrderIdTxt').textContent = state.editingOrderId;
+  } else {
+    b.style.display = 'none';
+  }
+}
+
+function cancelEditOrder() {
+  resetOrderForm(true);
+  showToast('एडिट रद्द किया गया');
+}
+
+// ==================== SAVE ORDER & 2-WAY CLOUD SYNC ====================
+async function saveOrder(alsoWhatsApp) {
+  if (!state.staff.name || !state.staff.name.trim()) {
+    showToast('कृपया पहले सेल्समैन का नाम दर्ज करें');
+    openStaffModal(true);
+    return;
   }
 
-  $('bulkPdfBtn').addEventListener('click', () => {
-    downloadPdfBatch(getBatchOrders(), `Orders_Report_${getLocalDateKey(0)}.pdf`);
-  });
+  let partyObj = null;
+  if (state.isOtherParty) {
+    const oName = document.getElementById('otherName').value.trim();
+    const oLoc = document.getElementById('otherLocation').value.trim();
+    const oMob = cleanPhone(document.getElementById('otherMobile').value);
+    if (!oName) { showToast('नई पार्टी का नाम लिखें'); return; }
+    partyObj = { name: oName, location: oLoc, mobile: oMob };
+    if (document.getElementById('saveOtherToList').checked) {
+      if (!state.parties.some(p => p.name.toLowerCase() === oName.toLowerCase())) {
+        state.parties.push({ ...partyObj });
+        state.parties.sort((a, b) => a.name.localeCompare(b.name));
+        persistParties();
+      }
+    }
+  } else if (state.selectedParty && state.selectedParty.name) {
+    partyObj = { ...state.selectedParty };
+  } else {
+    const typed = document.getElementById('partySearchInput').value.trim();
+    if (!typed) { showToast('कृपया पार्टी चुनें'); return; }
+    partyObj = { name: typed, location: '', mobile: '' };
+  }
 
-  $('bulkExcelBtn').addEventListener('click', () => {
-    const batch = getBatchOrders();
-    if (!batch.length) return showToast('Excel के लिए कोई ऑर्डर नहीं है।', '⚠️');
-    if (typeof XLSX === 'undefined') return showToast('Excel लाइब्रेरी लोड हो रही है।', '⚠️');
-
-    const summary = batch.map((o, i) => {
-      const m = computeOrderTotals(o);
+  const cleanRows = state.rows.filter(r => String(r.item || '').trim() !== '' && (Number(r.qty) > 0 || Number(r.free) > 0))
+    .map(r => {
+      const qty = Number(r.qty) || 0;
+      const free = Number(r.free) || 0;
+      const mrp = Number(r.mrp) || 0;
+      const margin = Number(r.margin) || 0;
+      const scheme = Number(r.scheme) || 0;
+      const netRate = Number(r.netRate) || 0;
+      const amount = Number((qty * netRate).toFixed(2));
       return {
-        'S.No': i + 1, 'Company': o.company || '', 'Date': o.dateKey, 'Party Name': o.party.name,
-        'Location': o.party.location || '', 'Mobile': o.party.mobile || '', 'Payment': o.paymentMode || 'Credit',
-        'Items': m.rows.length, 'Total Qty': m.totalQty, 'Grand Total': m.partyTotal
+        item: String(r.item).trim(),
+        pack: String(r.pack || '').trim(),
+        qty, free, mrp, margin, scheme, netRate, amount
       };
     });
-    const details = [];
-    batch.forEach(o => {
-      computeOrderTotals(o).rows.forEach(r => {
-        details.push({
-          'Company': o.company || '', 'Date': o.dateKey, 'Party Name': o.party.name, 'Item': r.item,
-          'Pack': r.pack || '', 'Qty': r.qty, 'Free': r.free || 0, 'MRP': r.mrp || 0,
-          'Margin %': r.margin || 0, 'Scheme %': r.scheme || 0, 'Net Rate': r.netRate, 'Amount': r.amount
-        });
-      });
-    });
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Summary');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(details), 'Items');
-    XLSX.writeFile(wb, `Orders_Report_${getLocalDateKey(0)}.xlsx`);
-    showToast('Excel डाउनलोड हो गई!', '📊');
-  });
-
-  /* ============================================================================
-     STAFF LOGIN, SETTINGS & GOOGLE SHEETS LIVE SYNC
-  ============================================================================ */
-  function renderStaffUI() {
-    if (state.staff && state.staff.name) {
-      $('staffLabel').textContent = state.staff.name;
-      $('staffNameInp').value = state.staff.name;
-      $('staffMobileInp').value = state.staff.mobile || '';
-      $('staffPassInp').value = state.staff.pass || '';
-      $('staffLogoutBtn').classList.remove('hidden');
-    } else {
-      $('staffLabel').textContent = 'लॉगिन';
-      $('staffNameInp').value = '';
-      $('staffMobileInp').value = '';
-      $('staffPassInp').value = '';
-      $('staffLogoutBtn').classList.add('hidden');
-    }
+  if (!cleanRows.length) {
+    showToast('कम से कम 1 आइटम और उसकी Qty भरें');
+    return;
   }
 
-  $('staffBtn').addEventListener('click', () => { renderStaffUI(); openModal('staffModal'); });
-  $('staffForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('staffNameInp').value.trim();
-    const mobile = $('staffMobileInp').value.replace(/\D/g, '').slice(-10);
-    const pass = $('staffPassInp').value.trim();
-    if (!name || mobile.length < 10 || !pass) return showToast('सही नाम, 10-अंक मोबाइल और पासवर्ड भरें।', '⚠️');
-    state.staff = { name, mobile, pass };
-    safeStore(STORAGE.STAFF, JSON.stringify(state.staff));
-    renderStaffUI();
-    closeModal('staffModal');
-    showToast(`स्वागत है, ${name}!`, '👤');
+  // Save item names to autocomplete history
+  cleanRows.forEach(r => {
+    if (r.item && !state.itemHistory.includes(r.item)) state.itemHistory.unshift(r.item);
   });
-  $('staffLogoutBtn').addEventListener('click', () => {
-    state.staff = null;
-    localStorage.removeItem(STORAGE.STAFF);
-    renderStaffUI();
-    closeModal('staffModal');
-    showToast('लॉगआउट हो गया।', '👋');
+  state.itemHistory = state.itemHistory.slice(0, 150);
+  localStorage.setItem(KEYS.ITEMS_HIST, JSON.stringify(state.itemHistory));
+  renderItemHistoryDatalist();
+
+  const total = Number(cleanRows.reduce((s, r) => s + r.amount, 0).toFixed(2));
+  const totalQty = cleanRows.reduce((s, r) => s + r.qty, 0);
+  const nowStr = new Date().toLocaleString('en-IN', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
   });
 
-  $('settingsBtn').addEventListener('click', () => {
-    $('scriptUrlInput').value = state.scriptUrl || DEFAULT_SCRIPT_URL;
-    updateBadges();
-    openModal('settingsModal');
-  });
-  $('saveScriptUrlBtn').addEventListener('click', () => {
-    state.scriptUrl = $('scriptUrlInput').value.trim() || DEFAULT_SCRIPT_URL;
-    safeStore(STORAGE.SCRIPT_URL, state.scriptUrl);
-    $('scriptUrlInput').value = state.scriptUrl;
-    showToast('Google Sheet URL सेव हो गया!', '☁️');
-  });
-  $('resetScriptUrlBtn').addEventListener('click', () => {
-    state.scriptUrl = DEFAULT_SCRIPT_URL;
-    safeStore(STORAGE.SCRIPT_URL, DEFAULT_SCRIPT_URL);
-    $('scriptUrlInput').value = DEFAULT_SCRIPT_URL;
-    showToast('डिफ़ॉल्ट URL रीसेट हो गया!', '🔄');
-  });
+  const existingIdx = state.editingOrderId ? state.orders.findIndex(o => o.id === state.editingOrderId) : -1;
+  const orderId = state.editingOrderId || ('ORD-' + Date.now() + '-' + Math.floor(Math.random() * 900 + 100));
 
-  async function syncSingleOrder(order) {
-    const url = (state.scriptUrl || DEFAULT_SCRIPT_URL).trim();
-    if (!url || !navigator.onLine) return false;
-    const payload = JSON.stringify({
-      id: order.id,
-      dateKey: order.dateKey,
-      savedAt: order.savedAt,
-      company: order.company,
-      staffName: order.staffName,
-      staffMobile: order.staffMobile,
-      party: order.party,
-      paymentMode: order.paymentMode,
-      remark: order.remark,
-      rows: order.rows,
-      total: computeOrderTotals(order).partyTotal
-    });
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payload
-      });
-      if (res.type === 'opaque' || res.ok) {
-        order.synced = true;
-        autoPurgeOldSyncedOrders();
-        persistAll();
-        if (state.activeTab === 'dashboard') renderDashboard();
-        if (state.activeTab === 'saved') renderSavedOrders();
-        return true;
-      }
-    } catch {
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload
-        });
-        order.synced = true;
-        autoPurgeOldSyncedOrders();
-        persistAll();
-        if (state.activeTab === 'dashboard') renderDashboard();
-        if (state.activeTab === 'saved') renderSavedOrders();
-        return true;
-      } catch { return false; }
-    }
-    return false;
+  const orderObj = {
+    id: orderId,
+    billNo: existingIdx >= 0 ? (state.orders[existingIdx].billNo || '') : '',
+    dateKey: document.getElementById('orderDate').value || todayKey(),
+    savedAt: nowStr,
+    company: state.activeFirm,
+    staffName: state.staff.name,
+    staffMobile: state.staff.mobile || '',
+    party: partyObj,
+    partyName: partyObj.name,
+    partyMobile: partyObj.mobile,
+    location: partyObj.location,
+    paymentMode: document.getElementById('paymentMode').value || 'Credit',
+    remark: document.getElementById('orderRemark').value.trim(),
+    rows: cleanRows,
+    totalQty,
+    total,
+    synced: false
+  };
+
+  if (existingIdx >= 0) {
+    state.orders[existingIdx] = orderObj;
+  } else {
+    state.orders.unshift(orderObj);
+  }
+  persistOrders();
+  resetOrderForm(true);
+  renderDashboard();
+  renderOrdersList();
+  showToast('💾 ऑर्डर सेव हो गया, Google Sheet में सिंक हो रहा है...');
+
+  if (alsoWhatsApp) {
+    shareOrderWhatsApp(orderObj);
   }
 
-  async function syncAllPending(showMsg = false) {
-    const pending = state.orders.filter(o => !o.synced);
-    if (!pending.length) {
-      if (showMsg) showToast('सभी ऑर्डर पहले से Google Sheet पर सिंक हैं!', '☁️');
-      return;
-    }
-    if (!navigator.onLine) {
-      if (showMsg) showToast('इंटरनेट बंद है। ऑनलाइन आते ही सिंक हो जाएगा।', '⚠️');
-      return;
-    }
-    if (showMsg) showToast(`${pending.length} ऑर्डर सिंक हो रहे हैं...`, '☁️');
-    let okCount = 0;
-    for (const o of pending) {
-      if (await syncSingleOrder(o)) okCount++;
-    }
-    if (showMsg) showToast(`${okCount} ऑर्डर Google Sheet पर सिंक हो गए!`, '✅');
-  }
+  await pushSingleOrderToCloud(orderObj);
+  renderDashboard();
+  renderOrdersList();
+}
 
-  $('syncPendingNowBtn').addEventListener('click', () => syncAllPending(true));
-  window.addEventListener('online', () => syncAllPending(false));
-
-  /* ============================================================================
-     BOOT APP
-  ============================================================================ */
-  autoPurgeOldSyncedOrders();
-  renderCompanyDropdown();
-  renderStaffUI();
-  updateBadges();
-  restoreAutoDraft();
-  switchTab('dashboard', true);
-
-  // Initialize SPA History Root Guard for Phone Back Button
+async function pushSingleOrderToCloud(orderObj) {
+  const url = getSheetUrl();
+  if (!url) return false;
   try {
-    history.replaceState({ type: 'exit-guard' }, '', '#dashboard');
-    history.pushState({ type: 'tab', tab: 'dashboard', idx: 0 }, '', '#dashboard');
-  } catch { /* ignore */ }
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify(orderObj)
+    });
+    const json = await res.json();
+    if (json && json.status === 'ok') {
+      const target = state.orders.find(o => o.id === orderObj.id);
+      if (target) {
+        target.synced = true;
+        if (json.billNo) target.billNo = json.billNo;
+      }
+      pruneOldSyncedOrders();
+      persistOrders();
+      showToast('✅ Google Sheet में सिंक हो गया' + (json.billNo ? ' (Bill #' + json.billNo + ')' : ''));
+      return true;
+    }
+  } catch (err) {
+    console.warn('Sync pending (offline):', err);
+    showToast('⚠️ ऑफलाइन सेव हुआ — इंटरनेट आते ही सिंक हो जाएगा');
+  }
+  return false;
+}
 
-  if (navigator.onLine) syncAllPending(false);
+async function syncAllWithCloud(showFeedback = false) {
+  if (state.isSyncing) return;
+  const url = getSheetUrl();
+  if (!url) return;
+  state.isSyncing = true;
+  updateSyncDot();
+
+  try {
+    // 1. Push any local unsynced pending orders first
+    const pending = state.orders.filter(o => !o.synced);
+    let pushed = 0;
+    for (const o of pending) {
+      try {
+        const res = await fetch(url, { method: 'POST', body: JSON.stringify(o) });
+        const j = await res.json();
+        if (j && j.status === 'ok') {
+          o.synced = true;
+          if (j.billNo) o.billNo = j.billNo;
+          pushed++;
+        }
+      } catch(e) {}
+    }
+
+    // 2. Pull ALL salesmen's last 2 days active orders from Google Sheet
+    const pullUrl = url + (url.includes('?') ? '&' : '?') + 'days=2&_t=' + Date.now();
+    const resGet = await fetch(pullUrl);
+    const dataGet = await resGet.json();
+
+    if (dataGet && dataGet.status === 'ok' && Array.isArray(dataGet.orders)) {
+      const unsyncedMap = new Map();
+      state.orders.filter(o => !o.synced).forEach(o => unsyncedMap.set(o.id, o));
+
+      const merged = [];
+      const seen = new Set();
+
+      // Keep unsynced local orders on top
+      unsyncedMap.forEach(o => {
+        merged.push(o);
+        seen.add(o.id);
+      });
+
+      // Add cloud orders from all phones (last 2 days)
+      dataGet.orders.forEach(co => {
+        if (seen.has(co.id)) return;
+        seen.add(co.id);
+        merged.push({
+          id: co.id,
+          billNo: co.billNo || '',
+          dateKey: co.dateKey || co.date || '',
+          savedAt: co.savedAt || '',
+          company: co.company || '',
+          staffName: co.staffName || '',
+          staffMobile: co.staffMobile || '',
+          party: co.party || { name: co.partyName || '', mobile: co.partyMobile || '', location: co.location || '' },
+          partyName: co.partyName || (co.party && co.party.name) || '',
+          partyMobile: co.partyMobile || (co.party && co.party.mobile) || '',
+          location: co.location || (co.party && co.party.location) || '',
+          paymentMode: co.paymentMode || '',
+          remark: co.remark || '',
+          rows: Array.isArray(co.rows) ? co.rows : (Array.isArray(co.items) ? co.items : []),
+          totalQty: Number(co.totalQty || 0),
+          total: Number(co.total || 0),
+          printStatus: co.printStatus || 'Pending',
+          synced: true
+        });
+      });
+
+      state.orders = merged;
+      pruneOldSyncedOrders();
+      persistOrders();
+      if (showFeedback) {
+        showToast(`✅ सिंक पूरा: ${dataGet.orders.length} क्लाउड ऑर्डर मिले` + (pushed ? `, ${pushed} भेजे गए` : ''));
+      }
+    }
+  } catch (err) {
+    if (showFeedback) showToast('⚠️ क्लाउड से सिंक नहीं हो सका (नेटवर्क चेक करें)');
+  } finally {
+    state.isSyncing = false;
+    updateSyncDot();
+    renderDashboard();
+    renderOrdersList();
+  }
+}
+
+function updateSyncDot() {
+  const dot = document.getElementById('syncDot');
+  const pendingCount = state.orders.filter(o => !o.synced).length;
+  dot.className = 'sync-dot' + (state.isSyncing ? ' syncing' : (pendingCount > 0 ? ' pending' : ''));
+  const banner = document.getElementById('pendingAlertBanner');
+  if (pendingCount > 0) {
+    banner.style.display = 'block';
+    document.getElementById('pendingCountTxt').textContent = pendingCount;
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+// ==================== DASHBOARD & ORDERS RENDER ====================
+function setDashScope(sc) {
+  state.dashScope = sc;
+  document.getElementById('dashScopeAll').classList.toggle('active', sc === 'all');
+  document.getElementById('dashScopeMine').classList.toggle('active', sc === 'mine');
+  renderDashboard();
+}
+
+function setOrderScope(sc) {
+  state.orderScope = sc;
+  document.getElementById('ordScopeAll').classList.toggle('active', sc === 'all');
+  document.getElementById('ordScopeMine').classList.toggle('active', sc === 'mine');
+  document.getElementById('ordScopePending').classList.toggle('active', sc === 'pending');
+  renderOrdersList();
+}
+
+function isMyOrder(o) {
+  if (!state.staff.name) return false;
+  return String(o.staffName || '').trim().toLowerCase() === state.staff.name.trim().toLowerCase();
+}
+
+function renderDashboard() {
+  updateSyncDot();
+  const base = state.dashScope === 'mine' ? state.orders.filter(isMyOrder) : state.orders;
+  const td = todayKey();
+  const todayList = base.filter(o => String(o.dateKey || '').slice(0, 10) === td);
+  const todayAmt = todayList.reduce((s, o) => s + Number(o.total || 0), 0);
+
+  document.getElementById('statTodayCount').textContent = todayList.length;
+  document.getElementById('statTodayAmt').textContent = '₹' + Math.round(todayAmt).toLocaleString('en-IN');
+  document.getElementById('statTwoDayCount').textContent = base.length;
+
+  const box = document.getElementById('dashRecentList');
+  if (!base.length) {
+    box.innerHTML = `<div style="text-align:center; color:#64748b; padding:18px; font-size:13px;">पिछले 2 दिन में कोई ऑर्डर नहीं है। ऊपर "🔄 क्लाउड से सिंक करें" या "📝 नया ऑर्डर लिखें" दबाएँ।</div>`;
+    return;
+  }
+  box.innerHTML = base.slice(0, 8).map(o => renderOrderCardHtml(o)).join('');
+}
+
+function clearOrderFilters() {
+  document.getElementById('orderSearchInput').value = '';
+  document.getElementById('orderFilterDate').value = '';
+  renderOrdersList();
+}
+
+function renderOrdersList() {
+  const q = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
+  const fDate = document.getElementById('orderFilterDate').value;
+
+  let list = state.orders.slice();
+  if (state.orderScope === 'mine') list = list.filter(isMyOrder);
+  if (state.orderScope === 'pending') list = list.filter(o => !o.synced);
+  if (fDate) list = list.filter(o => String(o.dateKey || '').slice(0, 10) === fDate);
+  if (q) {
+    list = list.filter(o =>
+      (o.partyName || '').toLowerCase().includes(q) ||
+      (o.location || '').toLowerCase().includes(q) ||
+      (o.staffName || '').toLowerCase().includes(q) ||
+      (o.billNo || '').toLowerCase().includes(q) ||
+      (o.company || '').toLowerCase().includes(q)
+    );
+  }
+
+  const box = document.getElementById('ordersListContainer');
+  if (!list.length) {
+    box.innerHTML = `<div class="card" style="text-align:center; color:#64748b; padding:22px;">कोई ऑर्डर नहीं मिला।</div>`;
+    return;
+  }
+  box.innerHTML = list.map(o => renderOrderCardHtml(o)).join('');
+}
+
+function renderOrderCardHtml(o) {
+  const rows = Array.isArray(o.rows) ? o.rows : [];
+  const itemsHtml = rows.map((r, i) => {
+    const fr = Number(r.free || 0) > 0 ? `+${r.free} Free` : '';
+    return `${i + 1}. <strong>${escHtml(r.item)}</strong>${r.pack ? ' (' + escHtml(r.pack) + ')' : ''} × ${r.qty}${fr} @ ₹${Number(r.netRate || 0).toFixed(2)} = <strong>₹${Number(r.amount || 0).toFixed(2)}</strong>`;
+  }).join('<br>');
+
+  return `
+    <div class="order-card">
+      <div class="order-hdr">
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:14px; color:#0f172a;">
+            ${o.billNo ? `<span class="badge badge-slate">#${escHtml(o.billNo)}</span> ` : ''}
+            ${escHtml(o.partyName || (o.party && o.party.name) || 'Party')}
+          </div>
+          <div style="font-size:11px; color:#64748b; margin-top:2px;">
+            ${o.location ? '📍 ' + escHtml(o.location) + ' · ' : ''}${escHtml(o.dateKey || '')} · ${escHtml(o.company || '')}
+          </div>
+          <div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px;">
+            <span class="badge badge-blue">👤 ${escHtml(o.staffName || 'स्टाफ')}</span>
+            ${o.synced ? '<span class="badge badge-green">☁️ सिंक</span>' : '<span class="badge badge-amber">⏳ पेंडिंग</span>'}
+            ${o.printStatus === 'Printed' ? '<span class="badge badge-green">🖨️ Printed</span>' : ''}
+          </div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <div style="font-weight:900; font-size:15px; color:#14532d;">${fmtMoney(o.total)}</div>
+          <div style="font-size:11px; color:#64748b;">${rows.length} आइटम</div>
+        </div>
+      </div>
+      <div class="order-items-mini">${itemsHtml || 'आइटम उपलब्ध नहीं'}</div>
+      ${o.remark ? `<div style="font-size:11px; color:#475569;">📝 ${escHtml(o.remark)}</div>` : ''}
+      <div class="order-actions">
+        <button class="btn btn-wa btn-sm" onclick="shareOrderById('${escHtml(o.id)}')">📲 WhatsApp</button>
+        <button class="btn btn-secondary btn-sm" onclick="editOrderById('${escHtml(o.id)}')">✏️ एडिट</button>
+        <button class="btn btn-secondary btn-sm" onclick="printOrderById('${escHtml(o.id)}')">🖨️ स्लिप</button>
+        ${!o.synced ? `<button class="btn btn-amber btn-sm" onclick="retrySyncById('${escHtml(o.id)}')">☁️ सिंक करें</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function editOrderById(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  state.editingOrderId = o.id;
+  if (o.company && state.firms.includes(o.company)) {
+    state.activeFirm = o.company;
+    document.getElementById('firmSelect').value = o.company;
+  }
+  document.getElementById('orderDate').value = o.dateKey || todayKey();
+  document.getElementById('paymentMode').value = o.paymentMode || 'Credit';
+  document.getElementById('orderRemark').value = o.remark || '';
+  state.selectedParty = {
+    name: o.partyName || (o.party && o.party.name) || '',
+    location: o.location || (o.party && o.party.location) || '',
+    mobile: o.partyMobile || (o.party && o.party.mobile) || ''
+  };
+  state.isOtherParty = false;
+  document.getElementById('partySearchInput').value = state.selectedParty.name;
+  state.rows = (Array.isArray(o.rows) && o.rows.length) ? o.rows.map(r => ({ ...r, manualNet: true })) : [createEmptyRow()];
+  updatePartySelectionUI();
+  updateEditBanner();
+  renderItems();
+  saveDraft();
+  switchTab('order');
+  showToast('ऑर्डर एडिट मोड में खुला');
+}
+
+async function retrySyncById(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  await pushSingleOrderToCloud(o);
+  renderDashboard();
+  renderOrdersList();
+}
+
+// ==================== WHATSAPP, PRINT & EXCEL ====================
+function shareOrderById(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (o) shareOrderWhatsApp(o);
+}
+
+function shareOrderWhatsApp(o) {
+  const rows = Array.isArray(o.rows) ? o.rows : [];
+  const lines = [
+    `*${o.company || state.activeFirm}*`,
+    `📅 तारीख: ${o.dateKey || ''}${o.billNo ? '  |  Bill #' + o.billNo : ''}`,
+    `👤 सेल्समैन: ${o.staffName || '-'}`,
+    `🏪 पार्टी: *${o.partyName || (o.party && o.party.name) || ''}*`,
+    o.location ? `📍 लोकेशन: ${o.location}` : '',
+    o.partyMobile ? `📞 मोबाइल: ${o.partyMobile}` : '',
+    `———————————————`
+  ].filter(Boolean);
+
+  rows.forEach((r, i) => {
+    const fr = Number(r.free || 0) > 0 ? `+${r.free} Free` : '';
+    lines.push(`${i + 1}. ${r.item}${r.pack ? ' (' + r.pack + ')' : ''} × ${r.qty}${fr} @ ₹${Number(r.netRate || 0).toFixed(2)} = *₹${Number(r.amount || 0).toFixed(2)}*`);
+  });
+
+  lines.push(`———————————————`);
+  lines.push(`📦 कुल Qty: ${o.totalQty || 0}  |  💰 *कुल: ₹${Number(o.total || 0).toFixed(2)}*`);
+  if (o.paymentMode) lines.push(`💳 पेमेंट: ${o.paymentMode}`);
+  if (o.remark) lines.push(`📝 नोट: ${o.remark}`);
+
+  const msg = encodeURIComponent(lines.join('\n'));
+  window.open('https://wa.me/?text=' + msg, '_blank');
+}
+
+function shareDailySummaryWA() {
+  const td = document.getElementById('orderFilterDate').value || todayKey();
+  let list = state.orders.filter(o => String(o.dateKey || '').slice(0, 10) === td);
+  if (state.orderScope === 'mine') list = list.filter(isMyOrder);
+  if (!list.length) { showToast('उस तारीख का कोई ऑर्डर नहीं है'); return; }
+  const totalAmt = list.reduce((s, o) => s + Number(o.total || 0), 0);
+  const lines = [
+    `*दैनिक ऑर्डर रिपोर्ट (${td})*`,
+    `कुल ऑर्डर: *${list.length}* | कुल अमाउंट: *₹${totalAmt.toFixed(2)}*`,
+    `———————————————`
+  ];
+  list.forEach((o, i) => {
+    lines.push(`${i + 1}. ${o.partyName} (${o.staffName || '-'}) — *₹${Number(o.total || 0).toFixed(2)}*`);
+  });
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+}
+
+function printOrderById(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  const rows = Array.isArray(o.rows) ? o.rows : [];
+  document.getElementById('printArea').innerHTML = `
+    <div style="font-family:sans-serif; max-width:520px; margin:0 auto; border:1px solid #000; padding:12px;">
+      <div style="text-align:center; font-size:12px;">॥ श्री गणेशाय नमः ॥</div>
+      <div style="text-align:center; font-size:18px; font-weight:800;">ESTIMATE</div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; border-bottom:1px solid #000; padding:6px 0;">
+        <span><strong>Bill No:</strong> ${escHtml(o.billNo || '-')}</span>
+        <span><strong>Date:</strong> ${escHtml(o.dateKey || '')}</span>
+      </div>
+      <div style="font-size:13px; margin:8px 0;">
+        <strong>Party:</strong> ${escHtml(o.partyName)} ${o.location ? '(' + escHtml(o.location) + ')' : ''}<br>
+        <strong>Salesman:</strong> ${escHtml(o.staffName || '-')} | <strong>Firm:</strong> ${escHtml(o.company || '')}
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr style="border-top:1px solid #000; border-bottom:1px solid #000;">
+            <th style="text-align:left; padding:4px;">#</th>
+            <th style="text-align:left; padding:4px;">Item</th>
+            <th style="text-align:right; padding:4px;">Qty</th>
+            <th style="text-align:right; padding:4px;">Rate</th>
+            <th style="text-align:right; padding:4px;">Amt</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((r, i) => `
+            <tr style="border-bottom:1px dashed #ccc;">
+              <td style="padding:4px;">${i + 1}</td>
+              <td style="padding:4px;">${escHtml(r.item)}${r.pack ? ' (' + escHtml(r.pack) + ')' : ''}</td>
+              <td style="text-align:right; padding:4px;">${r.qty}${Number(r.free||0)>0 ? '+'+r.free+'F' : ''}</td>
+              <td style="text-align:right; padding:4px;">${Number(r.netRate||0).toFixed(2)}</td>
+              <td style="text-align:right; padding:4px;">${Number(r.amount||0).toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="text-align:right; font-size:15px; font-weight:800; border-top:1px solid #000; padding-top:6px; margin-top:6px;">
+        Grand Total: ₹${Number(o.total || 0).toFixed(2)}
+      </div>
+    </div>
+  `;
+  window.print();
+}
+
+function exportOrdersExcel() {
+  if (!state.orders.length) { showToast('कोई ऑर्डर उपलब्ध नहीं है'); return; }
+  if (typeof XLSX === 'undefined') { showToast('Excel लाइब्रेरी लोड नहीं हुई'); return; }
+  const flat = [];
+  state.orders.forEach(o => {
+    (o.rows || []).forEach((r, idx) => {
+      flat.push({
+        'Bill No': o.billNo || '',
+        'Date': o.dateKey || '',
+        'Company': o.company || '',
+        'Salesman': o.staffName || '',
+        'Party Name': o.partyName || '',
+        'Location': o.location || '',
+        'Sr.': idx + 1,
+        'Item Name': r.item || '',
+        'Pack': r.pack || '',
+        'Qty': Number(r.qty || 0),
+        'Free': Number(r.free || 0),
+        'MRP': Number(r.mrp || 0),
+        'Margin %': Number(r.margin || 0),
+        'Scheme %': Number(r.scheme || 0),
+        'Net Rate': Number(r.netRate || 0),
+        'Amount': Number(r.amount || 0)
+      });
+    });
+  });
+  const ws = XLSX.utils.json_to_sheet(flat);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Orders_2Days');
+  XLSX.writeFile(wb, 'Order_Diary_' + todayKey() + '.xlsx');
+}
+
+// ==================== SETTINGS ====================
+function openSettingsModal() {
+  document.getElementById('sheetUrlInput').value = getSheetUrl();
+  openModal('settingsModal');
+}
+
+function saveSheetUrl() {
+  const val = document.getElementById('sheetUrlInput').value.trim();
+  if (!val) { showToast('सही URL डालें'); return; }
+  localStorage.setItem(KEYS.URL, val);
+  showToast('Google Sheet URL सेव हो गया');
+  closeTopModal();
+  syncAllWithCloud(true);
+}
+
+function resetDefaultUrl() {
+  localStorage.removeItem(KEYS.URL);
+  document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
+  showToast('डिफ़ॉल्ट URL वापस सेट किया गया');
+}
+
+// ==================== INIT ====================
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  renderFirms();
+  updateStaffUI();
+  renderItemHistoryDatalist();
+  loadDraft();
+  renderDashboard();
+  initBackNavigation();
+
+  if (!state.staff.name) {
+    openStaffModal(true);
+  }
+  // Auto 2-way cloud sync on open (pulls all salesmen's last 2 days orders)
+  syncAllWithCloud(false);
+
+  // Auto-sync when phone comes back online
+  window.addEventListener('online', () => syncAllWithCloud(true));
 });
 </script>
 </body>
